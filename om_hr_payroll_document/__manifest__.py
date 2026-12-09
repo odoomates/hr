@@ -1,6 +1,6 @@
 {
     'name': 'Payslips in Documents',
-    'version': '20.0.1.0.0',
+    'version': '20.0.1.0.1',
     'category': 'Human Resources/Payroll',
     'summary': 'The PDF of each confirmed payslip kept in a Payslips folder of Documents, reached by payroll only',
     'author': 'Odoo Mates',

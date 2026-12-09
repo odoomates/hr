@@ -1,6 +1,6 @@
 {
     'name': 'HR Portal: Certificates',
-    'version': '20.0.1.0.1',
+    'version': '20.0.1.0.2',
     'category': 'Human Resources',
     'summary': 'Employees ask for salary, employment or experience certificates and download them on the website '
                'portal',
