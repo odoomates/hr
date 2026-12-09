@@ -4,6 +4,7 @@ import re
 from psycopg2.extras import execute_values
 
 from odoo import api, fields, SUPERUSER_ID
+from odoo.tools import SQL
 from odoo.tools.sql import column_exists
 
 _logger = logging.getLogger(__name__)
@@ -36,7 +37,8 @@ def _create_components(cr, env):
     for field, (code, name) in LEGACY_FIELDS.items():
         if not column_exists(cr, 'hr_version', field):
             continue
-        cr.execute(f'SELECT id, {field} FROM hr_version WHERE {field} IS NOT NULL AND {field} != 0')
+        cr.execute(SQL('SELECT id, %(field)s FROM hr_version WHERE %(field)s IS NOT NULL AND %(field)s != 0',
+                       field=SQL.identifier(field)))
         amounts = cr.fetchall()
         if not amounts:
             continue

@@ -1,5 +1,7 @@
 import logging
 
+from odoo.tools import SQL
+
 _logger = logging.getLogger(__name__)
 
 MODULE = 'om_hr_payroll'
@@ -72,11 +74,11 @@ def migrate(cr, version):
         ids = tuple(categories.values())
         used_ids = set()
         for table in ('hr_salary_rule', 'hr_payslip_line'):
-            cr.execute(f"""
+            cr.execute(SQL("""
                 SELECT DISTINCT category_id
-                  FROM {table}
+                  FROM %s
                  WHERE category_id IN %s
-            """, [ids])
+            """, SQL.identifier(table), ids))
             used_ids |= {row[0] for row in cr.fetchall()}
         cr.execute("""
             SELECT DISTINCT parent_id

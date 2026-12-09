@@ -1,0 +1,87 @@
+name: Odoo lint
+
+# The rules of this version of Odoo (next to ruff and pylint-odoo of the Tests workflow), on the files a pull request edits: .github/scripts/run_odoo_lint.sh.
+
+on:
+  pull_request:
+    branches: ['20.0']
+
+concurrency:
+  group: lint-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  odoo-lint:
+    name: odoo lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: odoo
+          POSTGRES_PASSWORD: odoo
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: odoo
+      PGPASSWORD: odoo
+      ODOO_PATH: ${{ github.workspace }}/odoo
+      LOG_DIR: ${{ github.workspace }}/logs
+      LINT_PRIVATE_REPO: ${{ github.event.repository.private }}
+      # the modules of other repositories the HR modules depend on: Approvals, Documents, File Layouts,
+      # Print Templates, Sign and Planning, from the Odoo Mates apps
+      EXTRA_ADDONS: ${{ github.workspace }}/odooapps
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: hr
+          # the merge commit of the pull request and its first parent, the target branch
+          fetch-depth: 2
+      - name: Changed files
+        id: changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          BEFORE: ${{ github.event.before }}
+        run: hr/.github/scripts/static_only.sh
+      - name: The Odoo Mates apps, from the odooapps repository
+        if: steps.changes.outputs.skip != 'true'
+        uses: actions/checkout@v7
+        with:
+          repository: odoomates/odooapps
+          ref: '20.0'
+          path: odooapps
+          sparse-checkout: |
+            om_approval
+            om_document
+            om_file_layout
+            om_print_template
+            om_print_template_document
+            om_sign
+            om_sign_print_template
+            om_web_gantt
+            om_planning
+            om_planning_hr
+            om_planning_holidays
+      - uses: ./hr/.github/actions/setup-odoo
+        if: steps.changes.outputs.skip != 'true'
+      - name: Pylint
+        if: steps.changes.outputs.skip != 'true'
+        run: pip install pylint
+      - name: Lint
+        if: steps.changes.outputs.skip != 'true'
+        run: hr/.github/scripts/run_odoo_lint.sh lint_suite HEAD^1
+      - name: Log
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lint-log
+          path: logs/
