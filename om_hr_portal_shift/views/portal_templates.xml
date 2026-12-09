@@ -42,12 +42,25 @@
             </div>
 
             <div class="card mb-4">
-                <div class="card-header"><h5 class="mb-0">My Upcoming Shifts</h5></div>
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">My Upcoming Shifts</h5>
+                    <a t-att-href="ics_url" class="btn btn-sm btn-outline-primary o_om_portal_shift_ics"
+                       title="Subscribe to your shifts in your calendar app">
+                        <i class="oi me-1" data-icon="calendar_today"/>Calendar feed (ICS)
+                    </a>
+                </div>
                 <ul class="list-group list-group-flush">
                     <li t-if="not shifts" class="list-group-item text-muted">No shift planned yet.</li>
-                    <li t-foreach="shifts" t-as="shift" class="list-group-item o_om_portal_shift">
-                        <t t-call="om_hr_portal_shift.shift_time"/>
-                        <div t-if="shift.note" class="small text-muted" t-out="shift.note"/>
+                    <li t-foreach="shifts" t-as="shift"
+                        class="list-group-item d-flex justify-content-between align-items-center o_om_portal_shift">
+                        <span><t t-call="om_hr_portal_shift.shift_time"/>
+                            <div t-if="shift.note" class="small text-muted" t-out="shift.note"/></span>
+                        <span t-if="shift in leaving" class="badge text-bg-warning">Asked to leave</span>
+                        <form t-else="" action="/my/hr/shifts/leave" method="post">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <input type="hidden" name="shift_id" t-att-value="shift.id"/>
+                            <button type="submit" class="btn btn-sm btn-light">Ask to leave</button>
+                        </form>
                     </li>
                 </ul>
             </div>

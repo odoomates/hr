@@ -145,7 +145,7 @@ class OmPlanningRequest(models.Model):
         for request in self:
             slot = request.slot_id.sudo()
             if slot.state != 'published':
-                raise UserError(self.env._('Only a published shift is claimed or swapped.'))
+                raise UserError(self.env._('Only a published shift is claimed, swapped or left.'))
             if request.request_type == 'claim' and not request._shift_can_claim(slot):
                 raise UserError(self.env._('The shift %s is for another department or position.',
                                            slot.display_name))

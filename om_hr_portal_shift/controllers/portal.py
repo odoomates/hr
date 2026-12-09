@@ -8,9 +8,28 @@ from odoo.exceptions import UserError, ValidationError
 from odoo.http import request
 
 from odoo.addons.om_hr_portal.controllers.portal import HrPortal
+from odoo.addons.om_planning.controllers.portal import PlanningPortal
 
 
-class HrPortalShift(HrPortal):
+class HrPortalShift(HrPortal, PlanningPortal):
+    """ The employees have one page for their shifts, My HR > Shifts: the Planning card is hidden for them and My
+    Planning leads there. Users who are not employees keep the planning pages. """
+
+    @staticmethod
+    def _shift_employee():
+        """ :return: the employee of the user logged in, as the super user, if any """
+        return request.env['hr.employee'].sudo().search([('user_id', '=', request.env.uid)], limit=1)
+
+    def _prepare_portal_counter_values(self, counter):
+        if counter == 'planning_slot_count' and self._shift_employee():
+            return False, False, False
+        return super()._prepare_portal_counter_values(counter)
+
+    @http.route()
+    def portal_my_planning(self, past=False, message=None, **kwargs):
+        if self._shift_employee():
+            return request.redirect('/my/hr/shifts')
+        return super().portal_my_planning(past=past, message=message, **kwargs)
 
     @staticmethod
     def _shift_label(shift):
@@ -41,10 +60,12 @@ class HrPortalShift(HrPortal):
         unavailable = request.env['resource.calendar.leaves'].sudo().search([
             ('resource_id', '=', resource.id), ('shift_unavailability', '=', True),
             ('date_to', '>=', fields.Datetime.now())])
+        leaving = requests.filtered(lambda rec: rec.request_type == 'unassign' and rec.state == 'pending').slot_id
         return request.render('om_hr_portal_shift.portal_my_shifts', self._values(
             'hr_shifts', shifts=mine, open_shifts=claimable, colleague_shifts=colleagues, shift_requests=requests,
-            to_accept=to_accept, unavailable=unavailable, shift_label=self._shift_label, error=error,
-            message=message, form=form or {}, om_section='Shifts'))
+            to_accept=to_accept, unavailable=unavailable, leaving=leaving, shift_label=self._shift_label,
+            ics_url='/planning/ics/%s.ics' % resource._planning_get_access_token(), error=error, message=message,
+            form=form or {}, om_section='Shifts'))
 
     @http.route('/my/hr/shifts', type='http', auth='user', website=True)
     def hr_shifts(self, **kwargs):
@@ -67,6 +88,18 @@ class HrPortalShift(HrPortal):
         except (UserError, ValidationError, ValueError) as error:
             return self._shift_page(error=str(error.args[0] if error.args else error))
         return self._shift_page(message=request.env._('Your claim is sent for approval.'))
+
+    @http.route('/my/hr/shifts/leave', type='http', auth='user', website=True, methods=['POST'])
+    def hr_shift_leave(self, shift_id=None, **post):
+        """ Ask to leave a published shift: once approved, the employee is taken off it. """
+        try:
+            mine = request.env['om.planning.slot'].sudo().browse(int(shift_id or 0)).exists()
+            if not mine or self._employee().resource_id not in mine.resource_ids:
+                raise NotFound()
+            self._request({'request_type': 'unassign', 'slot_id': mine.id, 'reason': post.get('reason') or False})
+        except (UserError, ValidationError, ValueError) as error:
+            return self._shift_page(error=str(error.args[0] if error.args else error))
+        return self._shift_page(message=request.env._('Your request to leave the shift is sent for approval.'))
 
     @http.route('/my/hr/shifts/swap', type='http', auth='user', website=True, methods=['POST'])
     def hr_shift_swap(self, shift_id=None, target_shift_id=None, **post):

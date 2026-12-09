@@ -1,6 +1,6 @@
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta
 
-from odoo.tests import tagged
+from odoo.tests import new_test_user, tagged
 
 from odoo.addons.om_hr_portal.tests.common import HrPortalCase
 
@@ -74,3 +74,48 @@ class TestPortalShift(HrPortalCase):
         self.assertEqual(response.status_code, 404)
         self.url_open('/my/hr/shifts/unavailable/%s/delete' % unavailable.id, data={'csrf_token': self.csrf_token()})
         self.assertFalse(unavailable.exists())
+
+    def counters(self):
+        return self.make_jsonrpc_request('/my/counters', {'counters': {'planning_slot_count': 'service_category'}})
+
+    def test_one_shift_page_for_the_employees(self):
+        self.login_employee()
+        self.assertEqual(self.counters()['planning_slot_count'], 0, 'no Planning card for an employee')
+        response = self.get('/my/planning')
+        self.assertIn(response.status_code, (302, 303))
+        self.assertTrue(response.headers['Location'].endswith('/my/hr/shifts'))
+
+    def test_planning_page_kept_for_the_others(self):
+        """ The planning also plans people who are not employees: they keep its card and its page. """
+        user = new_test_user(self.env, 'om_planning_contractor', groups='base.group_portal')
+        resource = self.env['resource.resource'].create({'name': 'Planning Contractor', 'user_id': user.id,
+                                                          'tz': 'UTC'})
+        start = datetime.combine(self.day, time(9))
+        slot = self.env['om.planning.slot'].create({
+            'resource_ids': [(6, 0, resource.ids)], 'start_datetime': start,
+            'end_datetime': start + timedelta(hours=4)})
+        slot.action_publish()
+        self.authenticate(user.login, user.login)
+        self.assertEqual(self.counters()['planning_slot_count'], 1)
+        response = self.get('/my/planning')
+        self.assertEqual(response.status_code, 200)
+
+    def test_ask_to_leave(self):
+        self.login_employee()
+        page = self.get('/my/hr/shifts').text
+        self.assertIn('/planning/ics/%s.ics' % self.employee.resource_id._planning_get_access_token(), page)
+        self.assertIn('Ask to leave', page)
+        self.url_open('/my/hr/shifts/leave', data={'csrf_token': self.csrf_token(), 'shift_id': self.mine.id})
+        leaving = self.env['om.planning.request'].search([('request_type', '=', 'unassign'),
+                                                          ('employee_id', '=', self.employee.id)])
+        self.assertEqual((leaving.slot_id, leaving.state, leaving.approval_state),
+                         (self.mine, 'pending', 'to_approve'))
+        self.assertIn('Asked to leave', self.get('/my/hr/shifts').text)
+        leaving.sudo()._shift_apply(self.env.user)
+        self.assertNotIn(self.employee.resource_id, self.mine.resource_ids, 'approved: off the shift')
+
+    def test_no_leave_of_someone_else_s_shift(self):
+        self.login_employee()
+        response = self.url_open('/my/hr/shifts/leave', data={'csrf_token': self.csrf_token(),
+                                                              'shift_id': self.theirs.id})
+        self.assertEqual(response.status_code, 404)
