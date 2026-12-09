@@ -74,5 +74,5 @@
     ],
     'images': ['static/description/banner.gif'],
     'application': True,
-    'sequence': '1',
+    'sequence': 1,
 }
