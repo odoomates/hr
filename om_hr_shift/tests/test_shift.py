@@ -98,6 +98,19 @@ class TestShift(TransactionCase):
         self.assertEqual(self.work(self.employee_a, MONDAY), [(22.0, 24.0)])
         self.assertEqual(self.work(self.employee_a, date(2026, 9, 8)), [(0.0, 2.0), (2.5, 6.0)])
 
+    def test_time_off_before_the_roster_is_current(self):
+        """ Rostered from a day to come: the time off of the roster schedule is a conflict already. """
+        day = date.today() + timedelta(days=10)
+        shift = self.shift(self.morning, day=day)
+        shift.action_publish()
+        roster = self.employee_a.roster_calendar_id
+        self.assertNotEqual(self.employee_a.resource_id.calendar_id, roster, 'not the current schedule yet')
+        self.env['resource.calendar.leaves'].create({
+            'name': 'Wedding', 'resource_id': self.employee_a.resource_id.id, 'calendar_id': roster.id,
+            'date_from': datetime.combine(day, time.min), 'date_to': datetime.combine(day, time(23, 59))})
+        shift.invalidate_recordset(['conflict_info'])
+        self.assertIn('Wedding', shift.conflict_info)
+
     def test_checks(self):
         (self.employee_a | self.employee_b)._start_rostering(date(2026, 9, 1))
         self.employee_a.company_id.write({'planning_min_rest_hours': 11, 'planning_max_hours_week': 48})
