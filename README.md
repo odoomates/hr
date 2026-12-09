@@ -1,6 +1,6 @@
 # Odoo Mates HR
 
-[![Tests](https://github.com/odoomates/hr/actions/workflows/tests.yml/badge.svg?branch=20.0)](https://github.com/odoomates/hr/actions/workflows/tests.yml)
+[![CI](https://github.com/odoomates/hr/actions/workflows/ci.yml/badge.svg?branch=20.0)](https://github.com/odoomates/hr/actions/workflows/ci.yml)
 [![License: LGPL-3](https://img.shields.io/badge/license-LGPL--3-blue.svg)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/odoomates/hr?style=flat)](https://github.com/odoomates/hr/stargazers)
 [![Forks](https://img.shields.io/github/forks/odoomates/hr?style=flat)](https://github.com/odoomates/hr/network/members)
@@ -93,17 +93,21 @@ from the payslips, install by themselves once both sides are there.
 
 ## Tests
 
-Every push and pull request runs the checks of `.github/workflows/tests.yml`: ruff and pylint-odoo, then the
-tests of every module with demo data, with and without Accounting, against the latest Odoo 20.0. A test failing,
-or a warning or an error in the log, fails the check. The upgrade check installs the version before the change
-and upgrades it to the new one, as the existing users do. Every week, each module is also installed alone with
-its tests, and the last release tagged upgrades to the current code (`.github/workflows/isolation.yml`).
+Every push and pull request runs the checks shared by the Odoo Mates repositories
+([odoomates/mergebot](https://github.com/odoomates/mergebot), called from `.github/workflows/ci.yml`): ruff and
+pylint-odoo, then the tests of every module with demo data, with and without Accounting, against the latest Odoo
+20.0. A test failing, or a warning or an error in the log, fails the check. The upgrade check installs the version
+before the change and upgrades it to the new one, as the existing users do. A pull request is also checked for
+its commit messages, security, the Odoo guidelines, the Odoo Apps store, code of another Odoo version and the
+linter of Odoo. Every week, each module is also installed alone with its tests, and the last release tagged
+upgrades to the current code (`.github/workflows/weekly.yml`).
 
-Run the same locally, on a PostgreSQL server you can create databases on:
+Run the same locally, on a PostgreSQL server you can create databases on, from this repository, with
+[odoomates/mergebot](https://github.com/odoomates/mergebot) cloned next to it:
 
 ```
 ODOO_PATH=/path/to/odoo PYTHON=/path/to/odoo/venv/bin/python3 PGUSER=odoo PGPASSWORD=odoo \
-    .github/scripts/run_odoo_tests.sh test_hr om_hrms
+    ../mergebot/ci/scripts/run_odoo_tests.sh test_hr om_hrms
 ```
 
 ## Contributing

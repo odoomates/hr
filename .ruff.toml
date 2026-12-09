@@ -2,12 +2,7 @@
 target-version = "py312"
 line-length = 120
 # the payroll modules keep their code as it is for their existing users
-# the check scripts shared with the odooapps repository are kept as they are there, to be copied again
-extend-exclude = [
-    "om_hr_payroll", "om_hr_payroll_account", "tools",
-    ".github/scripts/check_guidelines.py", ".github/scripts/check_store.py", ".github/scripts/lint_report.py",
-    ".github/scripts/security_check.py", ".github/scripts/version_check.py",
-]
+extend-exclude = ["om_hr_payroll", "om_hr_payroll_account", "tools"]
 
 [lint]
 select = ["E", "F", "W", "B", "C90", "I", "UP", "RUF100"]

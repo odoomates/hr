@@ -1,0 +1,33 @@
+name: Weekly
+
+# Every module installs alone, with its demo data, and its tests pass: nobody needs the whole suite; and the last
+# release upgrades to the current code. Shared in odoomates/mergebot.
+
+on:
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  weekly:
+    uses: odoomates/mergebot/.github/workflows/weekly.yml@main
+    with:
+      extra-addons-repo: odoomates/odooapps
+      extra-addons: |
+        om_approval
+        om_document
+        om_document_sign
+        om_file_layout
+        om_print_template
+        om_print_template_document
+        om_sign
+        om_sign_print_template
+        om_web_gantt
+        om_planning
+        om_planning_hr
+        om_planning_holidays
+      exclude: om_hrms
+      upgrade-modules: om_hrms,om_hr_payroll_account

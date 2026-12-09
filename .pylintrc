@@ -1,6 +1,7 @@
+# The pylint-odoo rules of the HR suite, read by the lint check of odoomates/mergebot (ci/scripts/lint_python.py),
+# which leaves out manifest-behind-migrations: the mergebot raises the version of the manifest when it merges, so in
+# a pull request a new migration folder is named after that version, ahead of the manifest. Locally:
 # pylint --rcfile=.pylintrc --disable=manifest-behind-migrations om_*  (pip install pylint-odoo)
-# manifest-behind-migrations is left out: the mergebot raises the version of the manifest when it merges, so in a
-# pull request a new migration folder is named after that version, ahead of the manifest
 [MASTER]
 load-plugins=pylint_odoo
 score=n
