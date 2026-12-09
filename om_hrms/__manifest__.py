@@ -58,6 +58,7 @@
         'om_hr_shift',
         'om_hr_portal_shift',
         'om_hr_shift_payroll',
+        'om_hr_shift_holidays',
         'om_hr_overtime_request',
         'om_hr_biometric',
         'om_hr_biometric_zk',
@@ -73,5 +74,5 @@
     ],
     'images': ['static/description/banner.gif'],
     'application': True,
-    'sequence': '1',
+    'sequence': 1,
 }
