@@ -64,6 +64,10 @@ What it installs:
   kept on any record, reminded before they expire and renewed.
 * ``om_hr_document`` HR Documents: the passports, visas, permits and IDs of
   the employees, on a Documents tab where files are dropped on cards.
+* ``om_hr_payroll_document`` Payslips in Documents: the PDF of each confirmed
+  payslip kept in a Payslips folder of Documents that only payroll opens.
+* ``om_hr_document_print`` HR Documents: Prints: the PDF of each print about an
+  employee, e.g. a certificate or an asset handover form, kept in their folder.
 * ``om_print_template`` Print Templates, from the Odoo Mates apps: certificates
   and letters written in the editor and printed from the Print menu of any
   record, numbered, kept as printed, with an optional verification QR code.
@@ -76,7 +80,10 @@ What it installs:
   with ``om_document_sign`` Documents - Sign, a document of Documents sent for
   signature, the signed PDF saved back as its new version.
 * ``om_hr_sign`` HR Sign: documents signed by the employee and the manager, and
-  the company policies read and agreed or signed, version after version.
+  the company policies read and agreed or signed, version after version, the
+  signature fields placed on the pages of the policy if you like.
+* ``om_hr_sign_document`` HR Sign in Documents: the signed PDF of the documents
+  concerning an employee kept in their folder of Documents.
 * ``om_hr_recruitment_offer`` HR Job Offers: offers made from the applicant,
   approved, signed by the company and the candidate, and turned into the
   contract of the new employee (installs Recruitment).
@@ -126,7 +133,9 @@ What it installs:
   rest and hours; published shifts are the working schedule of the employees.
   With ``om_planning_holidays`` Planning - Time Off, from the Odoo Mates apps,
   the time off still to approve is a conflict too, and a company policy says
-  what happens to the shifts of an approved time off.
+  what happens to the shifts of an approved time off; ``om_hr_shift_holidays``
+  Shifts and Time Off in the Planning keeps the working hours of a time off that
+  takes the employee off their shifts, so it still counts.
 * ``om_hr_shift_payroll`` Shift Allowances in Payroll: the allowance of each
   published shift paid on the payslips, e.g. a night shift allowance.
 * ``om_hr_biometric`` Biometric Attendance Machine: the punches of the ZKTeco and
