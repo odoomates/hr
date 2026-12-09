@@ -61,6 +61,7 @@ jobs:
           sparse-checkout: |
             om_approval
             om_document
+            om_document_sign
             om_file_layout
             om_print_template
             om_print_template_document
@@ -123,6 +124,7 @@ jobs:
           sparse-checkout: |
             om_approval
             om_document
+            om_document_sign
             om_file_layout
             om_print_template
             om_print_template_document
