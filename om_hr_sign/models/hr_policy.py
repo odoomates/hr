@@ -64,6 +64,9 @@ class HrPolicy(models.Model):
             'body': current.body,
             'document_file': current.document_file,
             'document_filename': current.document_filename,
+            # the same content keeps its signature fields; a changed one asks to place them again
+            'sign_template_id': current.sign_template_id.id,
+            'sign_template_hash': current.sign_template_hash,
         })
         return version.action_open()
 

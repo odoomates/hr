@@ -21,6 +21,13 @@ Features
   PDF, version after version.
 * Each policy is answered by Read and Agree (one click, logged with the date, the user and the IP address) or by
   a signature through Sign (signed PDF and certificate).
+* A signed policy version can have its signature fields placed on its pages, as a Sign template: Place
+  Signature Fields opens the pages of the version in the editor of Sign, where the signature, the date, the
+  name and the other fields of the employee go where they belong. Other contacts can countersign after the
+  employee, e.g. the HR manager, as roles of the template with a given contact; the policy is answered once
+  everyone signed. Without fields, the employee signs on a page added at the end.
+* A new version of the same content keeps its signature fields; once its text or PDF changes, the fields are
+  placed again (Publish asks for it), on a new template. A published version keeps its template.
 * A policy is asked to the whole company, departments (with their sub-departments), job positions, employee
   tags or some employees, with a due date and reminders.
 * Publishing a new version asks everyone again; the answers to the previous versions stay.
@@ -35,6 +42,8 @@ Configuration
 
 * Employees > Policies > Policies: create the policy, its answer, its employees, then New Version to write its
   text or upload its PDF, and Publish.
+* To sign on the pages: Place Signature Fields on the draft version, place the fields of the Employee role (at
+  least its signature), add roles for those countersigning if any, then Publish.
 
 Usage
 =====

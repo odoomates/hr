@@ -213,3 +213,111 @@ class TestHrSign(TransactionCase):
             self.assignment(other_version, self.employee_b).with_user(self.user_a).read(['state'])
         with self.assertRaises(AccessError):
             self.env['hr.policy'].with_user(self.user_a).create({'name': 'Mine'})
+
+    # ------------------------------------------------------------------
+    # Policies signed on a Sign template
+    # ------------------------------------------------------------------
+
+    def place_fields(self, version, *types, role=None):
+        """ Open the signature fields of `version`, then place fields of `types` for `role` (the employee). """
+        action = version.with_user(self.hr_user).action_edit_sign_template()
+        self.assertEqual(action['tag'], 'om_sign_template_editor')
+        template = version.sign_template_id
+        role = role or template.role_ids.filtered(lambda r: r.signer_type == 'choose')
+        self.env['sign.template.field'].with_user(self.hr_user).create([{
+            'template_id': template.id, 'role_id': role.id, 'type': field_type, 'page': 1,
+            'pos_x': 0.1, 'pos_y': 0.1 + 0.1 * index, 'width': 0.25, 'height': 0.05,
+        } for index, field_type in enumerate(types)])
+        return template
+
+    def test_policy_signed_on_template(self):
+        _policy, version = self.policy(answer='sign', content='pdf', audience='employee',
+                                      employee_ids=[Command.set((self.employee_a | self.employee_b).ids)])
+        template = self.place_fields(version, 'signature', 'date')
+        self.assertEqual(template.role_ids.mapped('name'), ['Employee'])
+        self.assertEqual(template.company_id, version.company_id)
+        # opened again, the same template
+        version.with_user(self.hr_user).action_edit_sign_template()
+        self.assertEqual(version.sign_template_id, template)
+        version.with_user(self.hr_user).action_publish()
+
+        assignment = self.assignment(version, self.employee_a)
+        sign_request = assignment.sign_request_id
+        self.assertEqual(sign_request.sign_template_id, template)
+        self.assertEqual(sign_request.state, 'sent')
+        self.assertEqual(sign_request.signer_ids.partner_id, self.employee_a.work_contact_id)
+        self.assertEqual(len(sign_request.sudo().value_ids), 2, 'the fields of the template, to fill')
+        self.assertEqual(sign_request.date_deadline, assignment.date_due)
+        self.assertEqual((sign_request.res_model, sign_request.res_id), (assignment._name, assignment.id))
+        self.assertIn('/sign/%s/' % sign_request.signer_ids.id, assignment.with_user(self.user_a).action_sign()['url'])
+
+        sign_request.signer_ids.sudo()._sign('Adam Sales', SIGNATURE)
+        self.assertEqual((sign_request.state, assignment.state), ('signed', 'done'))
+        with self.assertRaises(UserError):
+            version.with_user(self.hr_user).write({'sign_template_id': False})
+
+    def test_policy_countersigned_on_template(self):
+        _policy, version = self.policy(answer='sign', content='pdf', audience='employee',
+                                      employee_ids=[Command.set(self.employee_a.ids)])
+        template = self.place_fields(version, 'signature')
+        hr_role = self.env['sign.template.role'].with_user(self.hr_user).create({
+            'template_id': template.id, 'name': 'HR', 'sequence': 20, 'signer_type': 'partner',
+            'partner_id': self.manager.work_contact_id.id})
+        self.place_fields(version, 'signature', role=hr_role)
+        version.with_user(self.hr_user).action_publish()
+
+        assignment = self.assignment(version, self.employee_a)
+        signers = assignment.sign_request_id.signer_ids.sorted('sequence')
+        self.assertEqual(signers.partner_id.ids, [self.employee_a.work_contact_id.id, self.manager.work_contact_id.id])
+        self.assertEqual(assignment._get_signer(), signers[0])
+        signers[0].sudo()._sign('Adam Sales', SIGNATURE)
+        self.assertEqual(assignment.state, 'pending', 'HR countersigns')
+        signers[1].sudo()._sign('Mona Manager', SIGNATURE)
+        self.assertEqual(assignment.state, 'done')
+
+    def test_sign_template_checks(self):
+        _policy, version = self.policy(answer='sign', content='pdf')
+        template = self.place_fields(version, 'date')
+        with self.assertRaisesRegex(UserError, 'signature of the employee'):
+            version.with_user(self.hr_user).action_publish()
+        self.place_fields(version, 'signature')
+        employee_role = template.role_ids
+        other = self.env['sign.template.role'].with_user(self.hr_user).create({
+            'template_id': template.id, 'name': 'Sender', 'sequence': 20, 'signer_type': 'requester'})
+        with self.assertRaisesRegex(UserError, 'countersign as a given contact'):
+            version.with_user(self.hr_user).action_publish()
+        other.write({'signer_type': 'partner', 'partner_id': self.manager.work_contact_id.id,
+                     'sequence': employee_role.sequence - 1})
+        with self.assertRaisesRegex(UserError, 'employee signs first'):
+            version.with_user(self.hr_user).action_publish()
+        other.unlink()
+
+        # another PDF: the fields are placed again, on a new template
+        version.with_user(self.hr_user).write({'document_file': BinaryBytes(blank_pdf() + b'\n')})
+        with self.assertRaisesRegex(UserError, 'place them again'):
+            version.with_user(self.hr_user).action_publish()
+        new_template = self.place_fields(version, 'signature')
+        self.assertNotEqual(new_template, template)
+        version.with_user(self.hr_user).action_publish()
+        self.assertEqual(version.state, 'published')
+
+    def test_new_version_keeps_template(self):
+        policy, version = self.policy(answer='sign', audience='employee',
+                                      employee_ids=[Command.set(self.employee_a.ids)])
+        # the tests render the reports as HTML, which cannot be signed: the PDF of the text is given here
+        with patch.object(type(version), '_get_pdf', return_value=blank_pdf()):
+            template = self.place_fields(version, 'signature')
+            version.with_user(self.hr_user).action_publish()
+            self.assertEqual(self.assignment(version, self.employee_a).sign_request_id.sign_template_id, template)
+
+            action = policy.with_user(self.hr_user).action_new_version()
+            draft = self.env['hr.policy.version'].browse(action['res_id'])
+            self.assertEqual(draft.sign_template_id, template, 'the same text keeps its fields')
+            draft.with_user(self.hr_user).body = '<p>Be kind, always.</p>'
+            with self.assertRaisesRegex(UserError, 'place them again'):
+                draft.with_user(self.hr_user).action_publish()
+            self.place_fields(draft, 'signature')
+            draft.with_user(self.hr_user).action_publish()
+        self.assertNotEqual(draft.sign_template_id, template)
+        self.assertEqual(self.assignment(draft, self.employee_a).sign_request_id.sign_template_id,
+                         draft.sign_template_id)

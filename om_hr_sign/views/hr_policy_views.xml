@@ -125,6 +125,9 @@
                     <button name="action_publish" string="Publish" type="object" class="btn-primary"
                             invisible="state != 'draft'"
                             confirm="Every employee of the policy is asked to answer this version. Publish it?"/>
+                    <button name="action_edit_sign_template" string="Place Signature Fields" type="object"
+                            invisible="state != 'draft' or answer_type != 'sign'"
+                            help="Place the signature, the date and the other fields of the employee on the pages of this version, in Sign."/>
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
@@ -138,6 +141,9 @@
                             <field name="document_file" filename="document_filename" invisible="content_type != 'pdf'"
                                    readonly="state != 'draft'"/>
                             <field name="document_filename" invisible="1"/>
+                            <field name="answer_type" invisible="1"/>
+                            <field name="sign_template_id" invisible="answer_type != 'sign'" readonly="state != 'draft'"
+                                   placeholder="Signed on a page added at the end"/>
                         </group>
                         <group>
                             <field name="date_published" invisible="not date_published"/>
