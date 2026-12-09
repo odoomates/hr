@@ -30,6 +30,9 @@ Features
 * Each employee has a folder in Documents > Employees, reached by the HR
   officers only: the documents of the employee, and the files attached to the
   employee, are kept there.
+* The documents of the records of an employee, e.g. an asset assignment or a
+  payslip, count as documents of the employee, and those with a document type
+  go to the folder of the employee.
 * Employees > Documents > Expiring and Expired list what needs renewing; All
   Documents lists them all, with filters and groups by employee and
   department.

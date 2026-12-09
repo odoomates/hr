@@ -17,8 +17,25 @@ class DocumentsDocument(models.Model):
 
     @api.depends('res_model', 'res_id')
     def _compute_employee_id(self):
+        """ The employee of the record of the document: the employee itself, or the employee of a payslip, a
+        certificate, an asset assignment... """
+        Employee = self.env['hr.employee']
         for document in self:
-            document.employee_id = document.res_id if document.res_model == 'hr.employee' else False
+            if document.res_model == 'hr.employee':
+                document.employee_id = document.res_id
+                continue
+            record = document._get_record()
+            document.employee_id = Employee._documents_employee_of(record) if record is not None else False
+
+    @api.model
+    def _get_expiry_folder(self, doc_type, record=None):
+        """ A document of a record belonging to an employee, e.g. the handover form of an asset assignment, goes
+        to the folder of the employee when its type has no folder. """
+        if not doc_type.folder_id and record is not None and not hasattr(record, '_get_documents_folder'):
+            employee = self.env['hr.employee']._documents_employee_of(record)
+            if employee:
+                return employee.sudo()._get_documents_folder().with_env(self.env)
+        return super()._get_expiry_folder(doc_type, record)
 
     @api.model_create_multi
     def create(self, vals_list):
