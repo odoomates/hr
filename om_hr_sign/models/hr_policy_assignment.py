@@ -2,6 +2,7 @@ from datetime import timedelta
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
+from odoo.fields import Command
 from odoo.http import request as http_request
 from odoo.tools.binary import BinaryBytes
 
@@ -93,20 +94,34 @@ class HrPolicyAssignment(models.Model):
             self.sudo().problem = self.env._('%s has no work email to receive the signature request.',
                                              self.employee_id.name)
             return
+        sign_request = self.env['sign.request'].sudo().create(self._prepare_sign_request(partner))
+        sign_request.action_send()
+        self.sudo().write({'sign_request_id': sign_request.id, 'problem': False, 'state': 'pending'})
+
+    def _prepare_sign_request(self, partner):
+        """ :return: the values of the signature request of the employee, their contact being `partner`: from the
+                     template of the version, its fields placed on the pages, else the PDF of the version """
+        self.ensure_one()
         version = self.version_id
-        sign_request = self.env['sign.request'].sudo().create({
+        values = {
             'name': version.name,
-            'document_file': BinaryBytes(version._get_pdf()),
-            'document_filename': '%s.pdf' % version.name,
             'res_model': self._name,
             'res_id': self.id,
             'reminder_days': self.policy_id.remind_days,
             'date_deadline': self.date_due,
             'company_id': self.company_id.id,
-            'signer_ids': [(0, 0, {'role_name': self.env._('Employee'), 'partner_id': partner.id})],
-        })
-        sign_request.action_send()
-        self.sudo().write({'sign_request_id': sign_request.id, 'problem': False, 'state': 'pending'})
+        }
+        template = version.sign_template_id.sudo()
+        if template:
+            employee_role = version._sign_template_employee_role()
+            partners = {role: partner if role == employee_role else role._get_partner() for role in template.role_ids}
+            return template._prepare_request(partners, **{**template._request_defaults(), **values})
+        return {
+            **values,
+            'document_file': BinaryBytes(version._get_pdf()),
+            'document_filename': '%s.pdf' % version.name,
+            'signer_ids': [Command.create({'role_name': self.env._('Employee'), 'partner_id': partner.id})],
+        }
 
     def _get_my_url(self):
         """ :return: where the employee answers, when they are a user of the backend """
