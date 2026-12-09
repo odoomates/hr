@@ -206,9 +206,9 @@ class HrPreboardingLine(models.Model):
             for name in names:
                 field = model._fields[name]
                 old, new = line._display(field, current.get(name)), line._display(field, line.data.get(name))
-                style = ' style="font-weight: bold;"' if old != new else ''
-                rows.append(Markup('<tr%s><td>%s</td><td>%s</td><td>%s</td></tr>') % (
-                    Markup(style), field._description_string(self.env), old, new))
+                row = (Markup('<tr style="font-weight: bold;"><td>%s</td><td>%s</td><td>%s</td></tr>') if old != new
+                       else Markup('<tr><td>%s</td><td>%s</td><td>%s</td></tr>'))
+                rows.append(row % (field._description_string(self.env), old, new))
             line.review_html = Markup(
                 '<table class="table table-sm"><thead><tr><th>%s</th><th>%s</th><th>%s</th></tr></thead>'
                 '<tbody>%s</tbody></table>') % (
