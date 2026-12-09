@@ -1,0 +1,47 @@
+name: CI
+
+# The checks of the Odoo Mates repositories, shared in odoomates/mergebot (its README lists them): here, only what
+# is the HR suite's own.
+
+on:
+  push:
+    branches: ['20.0']
+  pull_request:
+    branches: ['20.0']
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  ci:
+    uses: odoomates/mergebot/.github/workflows/ci.yml@main
+    secrets: inherit
+    with:
+      # the modules of the Odoo Mates apps the HR modules depend on: Approvals, Documents, File Layouts,
+      # Print Templates, Sign and Planning
+      extra-addons-repo: odoomates/odooapps
+      extra-addons: |
+        om_approval
+        om_document
+        om_document_sign
+        om_file_layout
+        om_print_template
+        om_print_template_document
+        om_sign
+        om_sign_print_template
+        om_web_gantt
+        om_planning
+        om_planning_hr
+        om_planning_holidays
+      tests: >-
+        [{"name": "tests (with accounting)", "modules": "om_hrms,om_hr_payroll_account"},
+         {"name": "tests (without accounting)", "modules": "om_hrms"}]
+      upgrade-modules: om_hrms,om_hr_payroll_account
+      # the whole repository is clean: it stays so
+      lint-scope: all
