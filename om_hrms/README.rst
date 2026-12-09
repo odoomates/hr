@@ -59,9 +59,9 @@ What it installs:
   a scheme of days of pay per year of service and reasons of leaving.
 * ``om_hr_exit_payroll`` HR Exit in Payroll: the final settlement payslip,
   with the unused time off paid out, the gratuity and the loans still due.
-* ``om_document`` Documents, from the Odoo Mates apps:
-  documents with an expiry date in Documents, kept on any record, reminders
-  before they expire, and their renewal.
+* ``om_document`` Documents, from the Odoo Mates apps: folders with access
+  rights, tags, versions and share links, and documents with an expiry date
+  kept on any record, reminded before they expire and renewed.
 * ``om_hr_document`` HR Documents: the passports, visas, permits and IDs of
   the employees, on a Documents tab where files are dropped on cards.
 * ``om_print_template`` Print Templates, from the Odoo Mates apps: certificates
@@ -72,7 +72,9 @@ What it installs:
   valid for 30 days.
 * ``om_sign`` Sign, from the Odoo Mates apps: PDF files and templates signed
   from an email link, in order, with a signature certificate; with
-  ``om_sign_print_template`` Sign: Print Templates, the prints signed too.
+  ``om_sign_print_template`` Sign: Print Templates, the prints signed too, and
+  with ``om_document_sign`` Documents - Sign, a document of Documents sent for
+  signature, the signed PDF saved back as its new version.
 * ``om_hr_sign`` HR Sign: documents signed by the employee and the manager, and
   the company policies read and agreed or signed, version after version.
 * ``om_hr_recruitment_offer`` HR Job Offers: offers made from the applicant,
@@ -122,6 +124,9 @@ What it installs:
 * ``om_hr_shift`` Shifts: shift templates, a roster on the planning Gantt chart,
   rotations, open shifts, swaps and availability, with conflicts on time off,
   rest and hours; published shifts are the working schedule of the employees.
+  With ``om_planning_holidays`` Planning - Time Off, from the Odoo Mates apps,
+  the time off still to approve is a conflict too, and a company policy says
+  what happens to the shifts of an approved time off.
 * ``om_hr_shift_payroll`` Shift Allowances in Payroll: the allowance of each
   published shift paid on the payslips, e.g. a night shift allowance.
 * ``om_hr_biometric`` Biometric Attendance Machine: the punches of the ZKTeco and
@@ -198,8 +203,9 @@ Dependencies
 * The Odoo Mates apps (https://github.com/odoomates/odooapps), branch 20.0, in
   the addons path: Approvals (``om_approval``), Documents
   (``om_document``), File Layouts (``om_file_layout``), Print Templates
-  (``om_print_template``, ``om_print_template_document``) and Sign
-  (``om_sign``, ``om_sign_print_template``).
+  (``om_print_template``, ``om_print_template_document``), Sign
+  (``om_sign``, ``om_sign_print_template``, ``om_document_sign``) and Planning
+  (``om_web_gantt``, ``om_planning``, ``om_planning_hr``, ``om_planning_holidays``).
 * The Odoo Mates HR modules listed above, and through them the Community apps
   Employees, Time Off, Attendances, Maintenance, Work Entries, Portal,
   Dashboards and Automation Rules.
