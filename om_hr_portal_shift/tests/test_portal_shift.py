@@ -85,6 +85,19 @@ class TestPortalShift(HrPortalCase):
         self.assertIn(response.status_code, (302, 303))
         self.assertTrue(response.headers['Location'].endswith('/my/hr/shifts'))
 
+    def test_past_shifts(self):
+        """ The employees keep what the planning page showed them: their shifts of the last 30 days. """
+        past_day = date.today() - timedelta(days=5)
+        worked = self.env['om.planning.slot'].create(
+            self.env.ref('om_hr_shift.template_morning')._shift_values(past_day, self.employee))
+        worked.action_publish()
+        self.login_employee()
+        label = past_day.strftime('%a %d %b')
+        self.assertNotIn(label, self.get('/my/hr/shifts').text, 'upcoming shifts only by default')
+        self.assertIn(label, self.get('/my/hr/shifts?past=1').text)
+        response = self.get('/my/planning?past=1')
+        self.assertTrue(response.headers['Location'].endswith('/my/hr/shifts?past=1'))
+
     def test_planning_page_kept_for_the_others(self):
         """ The planning also plans people who are not employees: they keep its card and its page. """
         user = new_test_user(self.env, 'om_planning_contractor', groups='base.group_portal')

@@ -1,4 +1,4 @@
-from datetime import UTC, datetime, time
+from datetime import UTC, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
 from werkzeug.exceptions import NotFound
@@ -28,7 +28,7 @@ class HrPortalShift(HrPortal, PlanningPortal):
     @http.route()
     def portal_my_planning(self, past=False, message=None, **kwargs):
         if self._shift_employee():
-            return request.redirect('/my/hr/shifts')
+            return request.redirect('/my/hr/shifts?past=1' if past else '/my/hr/shifts')
         return super().portal_my_planning(past=past, message=message, **kwargs)
 
     @staticmethod
@@ -38,13 +38,17 @@ class HrPortalShift(HrPortal, PlanningPortal):
         label = '%s, %s-%s' % (start.strftime('%a %d %b'), start.strftime('%H:%M'), stop.strftime('%H:%M'))
         return '%s %s' % (label, shift.template_id.name) if shift.template_id else label
 
-    def _shift_page(self, error=None, form=None, message=None):
+    def _shift_page(self, error=None, form=None, message=None, past=False):
         employee = self._employee()
         resource = employee.resource_id
         today = fields.Date.context_today(request.env.user)
         Shift = request.env['om.planning.slot'].sudo()
         mine = Shift.search([('resource_ids', 'in', resource.ids), ('state', '=', 'published'),
                              ('shift_date', '>=', today)])
+        # the shifts of the last 30 days, as the planning page shows them
+        done = Shift.search([('resource_ids', 'in', resource.ids), ('state', '=', 'published'),
+                             ('shift_date', '<', today), ('shift_date', '>=', today - timedelta(days=30))],
+                            order='start_datetime desc') if past else Shift
         open_shifts = Shift.search([('is_open', '=', True), ('state', '=', 'published'), ('shift_date', '>=', today),
                                     ('company_id', '=', employee.company_id.id)])
         Request = request.env['om.planning.request'].sudo()
@@ -62,14 +66,15 @@ class HrPortalShift(HrPortal, PlanningPortal):
             ('date_to', '>=', fields.Datetime.now())])
         leaving = requests.filtered(lambda rec: rec.request_type == 'unassign' and rec.state == 'pending').slot_id
         return request.render('om_hr_portal_shift.portal_my_shifts', self._values(
-            'hr_shifts', shifts=mine, open_shifts=claimable, colleague_shifts=colleagues, shift_requests=requests,
+            'hr_shifts', shifts=mine, past=bool(past), past_shifts=done, open_shifts=claimable,
+            colleague_shifts=colleagues, shift_requests=requests,
             to_accept=to_accept, unavailable=unavailable, leaving=leaving, shift_label=self._shift_label,
             ics_url='/planning/ics/%s.ics' % resource._planning_get_access_token(), error=error, message=message,
             form=form or {}, om_section='Shifts'))
 
     @http.route('/my/hr/shifts', type='http', auth='user', website=True)
-    def hr_shifts(self, **kwargs):
-        return self._shift_page()
+    def hr_shifts(self, past=False, **kwargs):
+        return self._shift_page(past=past)
 
     def _request(self, values):
         employee = self._employee()

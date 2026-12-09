@@ -14,6 +14,7 @@ Features
 * **My Upcoming Shifts**: the published shifts of the employee from today on. **Ask to leave** sends a
   request to be taken off a shift, approved like the claims; once approved, the shift is open to the
   others.
+* **My shifts of the last 30 days**: a link under the upcoming shifts shows the shifts already worked.
 * **Calendar feed (ICS)**: the address to subscribe to their shifts in a calendar app.
 * **Open Shifts**: the published open shifts of their company the employee may claim; **Claim** sends
   the claim for approval.

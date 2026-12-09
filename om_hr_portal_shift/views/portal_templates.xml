@@ -63,6 +63,21 @@
                         </form>
                     </li>
                 </ul>
+                <div class="card-footer">
+                    <a t-if="past" href="/my/hr/shifts" class="small">Hide my past shifts</a>
+                    <a t-else="" href="/my/hr/shifts?past=1" class="small o_om_portal_shift_past_link">Show my shifts of the last 30 days</a>
+                </div>
+            </div>
+
+            <div t-if="past" class="card mb-4 o_om_portal_shift_past">
+                <div class="card-header"><h5 class="mb-0">My Shifts of the Last 30 Days</h5></div>
+                <ul class="list-group list-group-flush">
+                    <li t-if="not past_shifts" class="list-group-item text-muted">No shift in the last 30 days.</li>
+                    <li t-foreach="past_shifts" t-as="shift" class="list-group-item">
+                        <t t-call="om_hr_portal_shift.shift_time"/>
+                        <div t-if="shift.note" class="small text-muted" t-out="shift.note"/>
+                    </li>
+                </ul>
             </div>
 
             <div class="card mb-4">
