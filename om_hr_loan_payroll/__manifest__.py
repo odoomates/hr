@@ -1,6 +1,6 @@
 {
     'name': 'HR Loans in Payroll',
-    'version': '20.0.1.0.2',
+    'version': '20.0.1.0.3',
     'category': 'Human Resources',
     'summary': 'Deduct the employee loan installments from the payslips, and mark them repaid with the payslip',
     'author': 'Odoo Mates',

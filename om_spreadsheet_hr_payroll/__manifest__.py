@@ -1,6 +1,6 @@
 {
     'name': 'Payroll Dashboard',
-    'version': '20.0.1.0.2',
+    'version': '20.0.1.0.3',
     'category': 'Human Resources',
     'summary': 'Payroll dashboard for Odoo 20 Community: gross and net pay by month, department and rule, '
                'top earners',

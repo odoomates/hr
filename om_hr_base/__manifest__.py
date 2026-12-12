@@ -1,6 +1,6 @@
 {
     'name': 'HR Base',
-    'version': '20.0.1.0.2',
+    'version': '20.0.1.0.3',
     'category': 'Human Resources',
     'summary': 'Shared base of the Odoo Mates HR modules: the My HR menu and the employee category of the contract',
     'author': 'Odoo Mates',
