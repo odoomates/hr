@@ -1,7 +1,7 @@
 {
     'name': 'Payroll Bank Files',
     'version': '20.0.1.0.3',
-    'category': 'Human Resources',
+    'category': 'Human Resources/Payroll',
     'summary': 'Export the salary transfers of the payslips as the file your bank asks for: CSV, fixed width '
                'or Excel',
     'author': 'Odoo Mates',

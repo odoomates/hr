@@ -1,7 +1,7 @@
 {
     'name': 'HR Pre-boarding: Documents',
     'version': '20.0.1.0.4',
-    'category': 'Human Resources',
+    'category': 'Human Resources/Payroll',
     'summary': 'New hires upload their passport, ID or permits as steps of their pre-boarding',
     'author': 'Odoo Mates',
     'maintainer': 'Odoo Mates',

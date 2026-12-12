@@ -1,7 +1,7 @@
 {
     'name': 'HR Loans',
     'version': '20.0.1.0.4',
-    'category': 'Human Resources',
+    'category': 'Human Resources/Payroll',
     'summary': 'Employee loans and salary advances: request, approval flow, monthly installments, repayment',
     'author': 'Odoo Mates',
     'maintainer': 'Odoo Mates',

@@ -1,7 +1,7 @@
 {
     'name': 'HR Portal',
     'version': '20.0.1.0.3',
-    'category': 'Human Resources',
+    'category': 'Human Resources/Payroll',
     'summary': 'Employee self-service portal: profile, payslips, time off, loans, certificates, documents and more on '
                'the website',
     'author': 'Odoo Mates',

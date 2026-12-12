@@ -1,7 +1,7 @@
 {
     'name': 'HR Sign in Documents',
     'version': '20.0.1.0.2',
-    'category': 'Human Resources',
+    'category': 'Human Resources/Payroll',
     'summary': 'The signed PDF of the documents concerning an employee kept in their folder of Documents',
     'author': 'Odoo Mates',
     'maintainer': 'Odoo Mates',

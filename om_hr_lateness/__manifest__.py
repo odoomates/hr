@@ -1,7 +1,7 @@
 {
     'name': 'HR Lateness',
     'version': '20.0.1.0.4',
-    'category': 'Human Resources',
+    'category': 'Human Resources/Payroll',
     'summary': 'Late arrivals and early departures against the working schedule: grace minutes, penalty matrix, '
                'warnings, excuses',
     'author': 'Odoo Mates',

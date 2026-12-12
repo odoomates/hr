@@ -1,7 +1,7 @@
 {
     'name': 'HR Portal: Shifts',
     'version': '20.0.1.0.5',
-    'category': 'Human Resources',
+    'category': 'Human Resources/Payroll',
     'summary': 'Employees see their shifts, claim open shifts, swap shifts and give the days they cannot work on the '
                'portal',
     'author': 'Odoo Mates',

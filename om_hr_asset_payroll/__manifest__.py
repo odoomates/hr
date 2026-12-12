@@ -1,7 +1,7 @@
 {
     'name': 'HR Assets in Payroll',
     'version': '20.0.1.0.3',
-    'category': 'Human Resources',
+    'category': 'Human Resources/Payroll',
     'summary': 'Deduct from the payslip what an employee is charged for an asset lost or damaged',
     'author': 'Odoo Mates',
     'maintainer': 'Odoo Mates',

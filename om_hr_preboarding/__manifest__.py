@@ -1,7 +1,7 @@
 {
     'name': 'HR Pre-boarding',
     'version': '20.0.1.0.4',
-    'category': 'Human Resources',
+    'category': 'Human Resources/Payroll',
     'summary': 'New hires get ready before their first day: their details for HR, reviewed, and what to know',
     'author': 'Odoo Mates',
     'maintainer': 'Odoo Mates',

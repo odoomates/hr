@@ -1,7 +1,7 @@
 {
     'name': 'HR Compensation',
     'version': '20.0.1.0.3',
-    'category': 'Human Resources',
+    'category': 'Human Resources/Payroll',
     'summary': 'Salary grades and bands, compa-ratio, and merit cycles with department budgets turning the raises '
                'into contract versions',
     'author': 'Odoo Mates',

@@ -1,7 +1,7 @@
 {
     'name': 'HR Loans in Payroll Accounting',
     'version': '20.0.1.0.3',
-    'category': 'Human Resources',
+    'category': 'Human Resources/Payroll',
     'summary': 'The loan installments deducted from the payslips repay the loan account of the employee',
     'author': 'Odoo Mates',
     'maintainer': 'Odoo Mates',

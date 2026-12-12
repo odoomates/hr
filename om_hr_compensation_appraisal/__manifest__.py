@@ -1,7 +1,7 @@
 {
     'name': 'HR Compensation: Appraisals',
     'version': '20.0.1.0.3',
-    'category': 'Human Resources',
+    'category': 'Human Resources/Payroll',
     'summary': 'The merit cycles show the last rating of each employee and suggest their raise from a merit matrix',
     'author': 'Odoo Mates',
     'maintainer': 'Odoo Mates',
