@@ -1,6 +1,6 @@
 {
     'name': 'HR Announcements',
-    'version': '20.0.1.0.3',
+    'version': '20.0.1.0.4',
     'category': 'Human Resources/Payroll',
     'summary': 'Company, department and job position announcements, read and acknowledged by the employees',
     'author': 'Odoo Mates',

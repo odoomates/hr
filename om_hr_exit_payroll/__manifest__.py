@@ -1,6 +1,6 @@
 {
     'name': 'HR Exit in Payroll',
-    'version': '20.0.1.0.3',
+    'version': '20.0.1.0.4',
     'category': 'Human Resources/Payroll',
     'summary': 'Final settlement payslip of an exit: last salary, leave encashment, gratuity, loans still due',
     'author': 'Odoo Mates',

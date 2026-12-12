@@ -1,6 +1,6 @@
 {
     'name': 'HR Documents',
-    'version': '20.0.1.0.6',
+    'version': '20.0.1.0.7',
     'category': 'Human Resources/Payroll',
     'summary': 'Employee documents: passports, visas, work permits and IDs, with reminders before they expire',
     'author': 'Odoo Mates',
