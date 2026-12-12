@@ -26,6 +26,15 @@ class ResCompany(models.Model):
         help='Confirming a computed payslip keeps its lines as they are, the ones edited by hand included, instead '
              'of computing the payslip again. The lines are not added up again: a line edited by hand leaves the '
              'other lines, e.g. the net salary, to edit too.')
+    om_payroll_send_mode = fields.Selection([
+        ('manual', 'Off (send by hand)'),
+        ('confirm', 'On Confirmation'),
+        ('paid', 'When Paid'),
+    ], string='Email the Payslips', default='manual', required=True,
+        help='Off, the default: nothing is emailed by itself; send with Send by Email on a payslip or on a batch. '
+             'On Confirmation: each payslip is emailed to '
+             'its employee once confirmed. When Paid: once the payslip is paid, i.e. marked paid, or paid in '
+             'Accounting with Payroll Accounting. A payslip is emailed once; the refunds are not emailed.')
     om_payroll_monthly_batch = fields.Boolean(
         string='Monthly Batch',
         help='Each month, from the day set, a payslip batch of the month is created with the payslips of the '
@@ -50,5 +59,6 @@ class ResConfigSettings(models.TransientModel):
     om_payroll_variance_threshold = fields.Float(related='company_id.om_payroll_variance_threshold', readonly=False)
     om_payroll_keep_lines_on_confirm = fields.Boolean(related='company_id.om_payroll_keep_lines_on_confirm',
                                                       readonly=False)
+    om_payroll_send_mode = fields.Selection(related='company_id.om_payroll_send_mode', readonly=False)
     om_payroll_monthly_batch = fields.Boolean(related='company_id.om_payroll_monthly_batch', readonly=False)
     om_payroll_monthly_batch_day = fields.Integer(related='company_id.om_payroll_monthly_batch_day', readonly=False)

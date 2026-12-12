@@ -9,6 +9,9 @@
                 <p class="text-muted">
                     A payslip is created for each employee, with the period and the refund option of the batch.
                 </p>
+                <group>
+                    <field name="department_id" options="{'no_create': True}"/>
+                </group>
                 <field name="employee_ids" nolabel="1">
                     <list>
                         <field name="name"/>

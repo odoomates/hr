@@ -96,6 +96,24 @@ class TestPayslipPayment(AccountTestInvoicingCommon):
         with self.assertRaises(UserError):
             payslip.action_register_payment()
 
+    def test_email_the_payslip_once_paid(self):
+        """ Queued when the payment is saved, once, and not before; then emailed by the scheduled action. """
+        self.env.company.om_payroll_send_mode = 'paid'
+        self.employee.work_email = 'paid.employee@example.com'
+        payslip = self._confirmed_payslip()
+        self.env.cr.precommit.run()
+        self.assertEqual(payslip.email_state, 'not_sent', 'confirmed, not paid yet')
+        self._pay(payslip)
+        self.env.flush_all()
+        self.env.cr.precommit.run()
+        self.assertTrue(payslip.paid)
+        self.assertEqual(payslip.email_state, 'to_send')
+        self.env['hr.payslip']._cron_send_payslips()
+        self.assertEqual(payslip.email_state, 'sent')
+        emails = payslip.message_ids.filtered(lambda message: message.message_type == 'comment')
+        self.assertEqual(len(emails), 1)
+        self.assertTrue(emails.attachment_ids)
+
     def test_paid_payslip_keeps_its_entry(self):
         """ Deleting the entry would silently unmatch the payment: the payment is cancelled first. """
         payslip = self._confirmed_payslip()

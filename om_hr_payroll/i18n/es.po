@@ -1686,8 +1686,8 @@ msgstr "Reglas salariales"
 #. module: om_hr_payroll
 #: code:addons/om_hr_payroll/models/hr_payslip.py:0
 #, python-format
-msgid "Salary Slip of %s for %s"
-msgstr "Nómina salarial de %s para %s"
+msgid "Salary Slip of %(employee)s for %(month)s"
+msgstr "Nómina salarial de %(employee)s para %(month)s"
 
 #. module: om_hr_payroll
 #: model:ir.model,name:om_hr_payroll.model_hr_payroll_structure

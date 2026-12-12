@@ -107,9 +107,12 @@ Features
   confirmed payslips, refunds taken back. The payroll year is the fiscal year of
   the company. Employees download their own statement of last year from My HR >
   My Payslips, and of every year from the portal with HR Portal: Payslips.
-* Generate the payslips of a batch for the employees you select, then confirm
-  the whole batch in one step; employees belonging to another company than the
-  batch are refused.
+* Generate the payslips of a batch for the employees you select, or for a
+  whole department and its sub-departments, the employees under contract in
+  the period of the batch; then confirm the whole batch in one step. Employees
+  belonging to another company than the batch are refused.
+* See the gross and the net pay of each payslip, and of each batch, with their
+  totals under the lists of payslips and of batches.
 * Let the batch of the month be created for you: with Monthly Batch on, each
   month from the day you set, a batch of the month is created with the
   payslips of the employees under contract, computed and left in draft to
@@ -122,9 +125,19 @@ Features
   anyway: the list stays in the chatter of the batch.
 * Send a confirmed payslip to the employee by email, from the payslip or for a
   whole batch at once, with the payslip attached; the employees who have no
-  work email are named back to you instead of being skipped silently.
-* Print the PaySlip and the PaySlip Details PDF reports from a payslip, and the
-  PaySlip Lines By Contribution Register report for a register over a period.
+  work email are named back to you instead of being skipped silently. The
+  payslips of a batch are queued and emailed in the background by the Payroll:
+  Email Payslips scheduled action, a few at a time, through the outgoing mail
+  queue: a batch of hundreds of employees is sent without waiting, and a
+  payslip that cannot be emailed goes back to Not Sent and says why. The
+  Email status of the payslips shows Not Sent, To Send or Sent.
+* Or let the payslips email themselves: each one once confirmed, or once paid
+  (marked paid, or paid in Accounting with Payroll Accounting). A payslip is
+  emailed once by itself, the refunds never; a payslip whose employee has no
+  work email says so in its chatter.
+* Print the PaySlip and the PaySlip Details PDF reports from a payslip, with
+  the net salary in words, and the PaySlip Lines By Contribution Register report
+  for a register over a period.
 * Analyse the payslip lines in Payroll > Reporting > Payroll Analysis (pivot,
   graph and list), by employee, department, job position, salary rule category
   or month; the lines of the refunds count negative. The Salary History button
@@ -173,6 +186,14 @@ clicking on the upgrade button.
 Since 2.2.0 the module depends on HR Base (om_hr_base): add both modules to the
 addons folder. Until the module is upgraded, the server skips it and the Payroll
 menu is missing; the upgrade installs HR Base.
+
+The upgrade from 2.5.5 adds the automatic email of the payslips, Off for every
+company: nothing is emailed by itself until you choose On Confirmation or When
+Paid in Payroll > Configuration > Settings. It also computes the gross and the
+net pay of the existing payslips and batches. The payslip emails are sent to
+the work contact of the employee and from the email of the company: before,
+the Payslip Template had no recipient on Odoo 20, so the payslips were posted
+on the payslip without reaching the employee.
 
 The upgrade to 2.5.0 adds the monthly batch, off for every company: turn it on
 in Payroll > Configuration > Settings.
@@ -252,6 +273,9 @@ Configuration
 * To have the batch of each month created for you, turn on Monthly Batch in
   Payroll > Configuration > Settings and choose the day of the month, the 25th
   by default.
+* To email each payslip to its employee by itself, choose On Confirmation or
+  When Paid under Email the Payslips in Payroll > Configuration > Settings;
+  Off by default.
 * To also post the payslips in accounting, tick Payroll Entries in Payroll >
   Configuration > Settings, which installs the payroll accounting module.
 
@@ -261,7 +285,8 @@ Usage
 * For one employee, go to Payroll > Employee Payslips, create a payslip, choose
   the employee and the period, click Compute Sheet, then confirm it.
 * For a group of employees, go to Payroll > Payslips Batches, create a batch
-  for the period, use Generate Payslips to pick the employees, then Mark as
+  for the period, use Generate Payslips to pick the employees, or a department
+  to take its employees under contract, then Mark as
   Done once the payslips are right. With Monthly Batch on, the batch of the
   month is already there, its payslips in draft.
 * Print the payslip from the Print menu of the payslip, or send it to the
@@ -278,6 +303,23 @@ Editions
 Works with Odoo 20 Community and Odoo 20 Enterprise. On Enterprise, it cannot
 be installed together with the Enterprise Payroll app (``hr_payroll``): both define
 the same records. Use one or the other.
+
+Related modules, installed on their own when their dependencies are:
+
+* Odoo 20 HR Payroll Accounting: the payslips posted, and paid as payments.
+* Payroll Bank Files: the salary transfers exported as the file your bank asks
+  for.
+* HR Loans in Payroll, HR Exit in Payroll, Overtime in Payroll, HR Lateness
+  Payroll, Shift Allowances in Payroll and HR Assets in Payroll: the
+  installments, the final settlement, the overtime, the lateness penalties, the
+  shift allowances and the asset charges taken by the payslips.
+* Payslips in Documents, HR Portal: Payslips and Payroll Dashboard: the
+  payslips filed, read by the employees on the website portal, and in charts.
+
+Payroll Adjustments, installed by hand, adds bonuses, commissions, fines and
+deductions, once, monthly or until a total; Payroll WPS Files the Wage
+Protection System salary files of Qatar and the UAE. Get every app of the suite at once
+with Odoo 20 HRMS - Odoo Mates (``om_hrms``), then install only what you need.
 
 Dependencies
 ============

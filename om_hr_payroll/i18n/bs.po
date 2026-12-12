@@ -1356,8 +1356,8 @@ msgstr "Pravila obračuna"
 #: code:addons/om_hr_payroll/models/hr_payslip.py:403
 #: code:addons/om_hr_payroll/models/hr_payslip.py:453
 #, python-format
-msgid "Salary Slip of %s for %s"
-msgstr "Platni listić %s za %s"
+msgid "Salary Slip of %(employee)s for %(month)s"
+msgstr "Platni listić %(employee)s za %(month)s"
 
 #. module: om_hr_payroll
 #: model:ir.model,name:om_hr_payroll.model_hr_payroll_structure

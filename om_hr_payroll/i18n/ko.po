@@ -1351,8 +1351,8 @@ msgstr "급여 규칙"
 #: code:addons/om_hr_payroll/models/hr_payslip.py:403
 #: code:addons/om_hr_payroll/models/hr_payslip.py:453
 #, python-format
-msgid "Salary Slip of %s for %s"
-msgstr "%s에 대한 %s의 급여 명세"
+msgid "Salary Slip of %(employee)s for %(month)s"
+msgstr "%(employee)s에 대한 %(month)s의 급여 명세"
 
 #. module: om_hr_payroll
 #: model:ir.model,name:om_hr_payroll.model_hr_payroll_structure

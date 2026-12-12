@@ -1,7 +1,10 @@
+import logging
 from collections import defaultdict
 
 from odoo import Command, api, fields, models, _
 from odoo.exceptions import UserError, ValidationError
+
+_logger = logging.getLogger(__name__)
 
 PAYMENT_STATES = [
     ('not_paid', 'Not Paid'),
@@ -140,6 +143,22 @@ class HrPayslip(models.Model):
     def _compute_paid(self):
         for slip in self:
             slip.paid = slip.payment_state in ('in_payment', 'paid')
+        to_send = self.filtered(lambda slip: slip.id and slip.paid and slip.email_state == 'not_sent'
+                                and slip.company_id.om_payroll_send_mode == 'paid')
+        if to_send:
+            # queued when the payment is saved, not while its state is computed
+            payslip_ids = to_send.ids
+            self.env.cr.precommit.add(lambda: self._send_paid_payslips(payslip_ids))
+
+    def _send_paid_payslips(self, payslip_ids):
+        """ Queue the payslips just paid to be emailed, for the companies emailing them once paid. A payslip
+            that cannot be queued does not stop the payment: it is logged. """
+        payslips = self.env['hr.payslip'].sudo().browse(payslip_ids).exists()
+        try:
+            with self.env.cr.savepoint():
+                payslips._send_automatically('paid')
+        except (UserError, ValidationError):
+            _logger.exception('The paid payslips %s could not be queued to be emailed', payslip_ids)
 
     def action_register_payment(self):
         payslips = self.filtered(lambda slip: slip._can_register_payment())
