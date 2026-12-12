@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="om_file_layout_view_form_wps" model="ir.ui.view">
+        <field name="name">file.layout.view.form.wps</field>
+        <field name="model">file.layout</field>
+        <field name="inherit_id" ref="om_file_layout.om_file_layout_view_form"/>
+        <field name="arch" type="xml">
+            <field name="column_titles" position="after">
+                <field name="header_titles" invisible="file_format == 'fixed'"/>
+                <field name="model" invisible="1"/>
+                <field name="wps_format" invisible="model != 'hr.payslip'"/>
+            </field>
+            <page name="description" position="before">
+                <page string="WPS" name="wps" invisible="not wps_format">
+                    <p class="text-muted">The lines of the payslips added up into each part of the salary, by the
+                        codes of their salary rules or of their categories, separated by commas. The lines read
+                        <code>wps</code> (e.g. <code>wps['basic']</code>, <code>wps['qid']</code>), the header and
+                        the footer <code>wps_file</code> (e.g. <code>wps_file['employer_id']</code>).</p>
+                    <group>
+                        <group string="Salary">
+                            <field name="wps_basic_codes"/>
+                            <field name="wps_extra_codes" invisible="wps_format != 'qa'"/>
+                            <field name="wps_variable_codes" invisible="wps_format != 'ae'"/>
+                            <field name="wps_deduction_reason" invisible="wps_format != 'qa'"/>
+                            <field name="wps_evp" invisible="wps_format != 'ae'"/>
+                        </group>
+                        <group string="Allowances">
+                            <field name="wps_housing_codes"/>
+                            <field name="wps_food_codes" invisible="wps_format != 'qa'"/>
+                            <field name="wps_transport_codes"/>
+                            <field name="wps_medical_codes" invisible="wps_format != 'ae'"/>
+                            <field name="wps_passage_codes" invisible="wps_format != 'ae'"/>
+                            <field name="wps_overtime_codes"/>
+                            <field name="wps_encashment_codes" invisible="wps_format != 'ae'"/>
+                        </group>
+                    </group>
+                </page>
+            </page>
+        </field>
+    </record>
+
+</odoo>

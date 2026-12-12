@@ -38,6 +38,7 @@
         'om_hr_asset_payroll',
         'om_file_layout',
         'om_hr_payroll_export',
+        'om_hr_payroll_wps',
         'om_hr_portal',
         'om_hr_portal_payslip',
         'om_hr_portal_leave',
