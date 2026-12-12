@@ -8,7 +8,7 @@
         <field name="priority">100</field>
         <field name="arch" type="xml">
             <list string="Celebrations" create="0" edit="0" delete="0" default_order="next_anniversary">
-                <field name="name" widget="many2one_avatar_employee"/>
+                <field name="name"/>
                 <field name="department_id"/>
                 <field name="job_title" optional="show"/>
                 <field name="next_birthday" string="Birthday"/>
