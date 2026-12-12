@@ -319,7 +319,7 @@ Related modules, installed on their own when their dependencies are:
 Payroll Adjustments, installed by hand, adds bonuses, commissions, fines and
 deductions, once, monthly or until a total; Payroll WPS Files the Wage
 Protection System salary files of Qatar and the UAE. Get every app of the suite at once
-with Odoo 20 HRMS - Odoo Mates (``om_hrms``), then install only what you need.
+with Odoo Mates HRMS - Odoo HRMS (``om_hrms``), then install only what you need.
 
 Dependencies
 ============

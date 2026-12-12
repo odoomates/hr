@@ -1,6 +1,6 @@
-=========================
-Odoo 20 HRMS - Odoo Mates
-=========================
+===========================
+Odoo Mates HRMS - Odoo HRMS
+===========================
 
 Part of `Odoo Mates HR <https://github.com/odoomates/hr>`_, the HR suite of Odoo Mates for Odoo 20
 Community.
