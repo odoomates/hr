@@ -1,7 +1,7 @@
 {
     'name': 'Payroll WPS Files',
     'version': '20.0.1.0.1',
-    'category': 'Human Resources',
+    'category': 'Human Resources/Payroll',
     'summary': 'Wage Protection System salary files from the payslips: Qatar SIF and UAE SIF, checked before '
                'they go to the bank',
     'author': 'Odoo Mates',

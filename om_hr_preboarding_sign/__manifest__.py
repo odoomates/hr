@@ -1,7 +1,7 @@
 {
     'name': 'HR Pre-boarding: Sign',
     'version': '20.0.1.0.3',
-    'category': 'Human Resources',
+    'category': 'Human Resources/Payroll',
     'summary': 'New hires agree to the policies and sign their documents as steps of their pre-boarding',
     'author': 'Odoo Mates',
     'maintainer': 'Odoo Mates',

@@ -1,7 +1,7 @@
 {
     'name': 'HR Sign',
     'version': '20.0.1.0.4',
-    'category': 'Human Resources',
+    'category': 'Human Resources/Payroll',
     'summary': 'Employees sign their documents, and read and agree to the company policies or sign them',
     'author': 'Odoo Mates',
     'maintainer': 'Odoo Mates',

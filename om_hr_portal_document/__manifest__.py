@@ -1,7 +1,7 @@
 {
     'name': 'HR Portal: Documents',
     'version': '20.0.1.0.4',
-    'category': 'Human Resources',
+    'category': 'Human Resources/Payroll',
     'summary': 'Employees see their passports, visas, permits and IDs and send renewed files on the website portal',
     'author': 'Odoo Mates',
     'maintainer': 'Odoo Mates',

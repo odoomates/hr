@@ -1,7 +1,7 @@
 {
     'name': 'Time Off and Attendance Dashboard',
     'version': '20.0.1.0.3',
-    'category': 'Human Resources',
+    'category': 'Human Resources/Payroll',
     'summary': 'Time off and attendance dashboard for Odoo 20 Community: time off, requests to approve, hours '
                'worked, overtime',
     'author': 'Odoo Mates',

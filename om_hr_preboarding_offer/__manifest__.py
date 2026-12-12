@@ -1,7 +1,7 @@
 {
     'name': 'HR Pre-boarding: Job Offers',
     'version': '20.0.1.0.3',
-    'category': 'Human Resources',
+    'category': 'Human Resources/Payroll',
     'summary': 'The pre-boarding starts by itself when the employee is created from an accepted job offer',
     'author': 'Odoo Mates',
     'maintainer': 'Odoo Mates',

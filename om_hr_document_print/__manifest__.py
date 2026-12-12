@@ -1,7 +1,7 @@
 {
     'name': 'HR Documents: Prints',
     'version': '20.0.1.0.2',
-    'category': 'Human Resources',
+    'category': 'Human Resources/Payroll',
     'summary': 'The PDF of each print about an employee, e.g. a certificate or an asset handover form, kept in their '
                'folder of Documents',
     'author': 'Odoo Mates',

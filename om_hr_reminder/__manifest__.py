@@ -1,7 +1,7 @@
 {
     'name': 'HR Reminders',
     'version': '20.0.1.0.3',
-    'category': 'Human Resources',
+    'category': 'Human Resources/Payroll',
     'summary': 'Birthday, work anniversary and probation end reminders for employees, and the celebrations '
                'of the month',
     'author': 'Odoo Mates',

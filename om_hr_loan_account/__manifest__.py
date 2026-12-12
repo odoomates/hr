@@ -1,7 +1,7 @@
 {
     'name': 'HR Loans in Accounting',
     'version': '20.0.1.0.3',
-    'category': 'Human Resources',
+    'category': 'Human Resources/Payroll',
     'summary': 'Pay employee loans out, and take their repayments, as payments on a receivable loan account',
     'author': 'Odoo Mates',
     'maintainer': 'Odoo Mates',

@@ -1,7 +1,7 @@
 {
     'name': 'Odoo 20 HRMS - Odoo Mates',
     'version': '20.0.1.1.11',
-    'category': 'Human Resources',
+    'category': 'Human Resources/Payroll',
     'summary': 'HRMS for Odoo 20 Community: Payroll, Loans, Exit, Gratuity, Documents, Appraisals, Shifts, '
                'Approvals, Employee Portal',
     'author': 'Odoo Mates',

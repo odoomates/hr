@@ -1,7 +1,7 @@
 {
     'name': 'HR Certificates',
     'version': '20.0.1.0.5',
-    'category': 'Human Resources',
+    'category': 'Human Resources/Payroll',
     'summary': 'Salary, employment and experience certificates and NOC: requested by the employees, approved, '
                'printed on the letterhead',
     'author': 'Odoo Mates',

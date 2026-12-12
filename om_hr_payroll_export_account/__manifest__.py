@@ -1,7 +1,7 @@
 {
     'name': 'Payroll Bank Files: Payments',
     'version': '20.0.1.0.3',
-    'category': 'Human Resources',
+    'category': 'Human Resources/Payroll',
     'summary': 'Register the salary payments in Accounting when exporting the bank file of the payslips',
     'author': 'Odoo Mates',
     'maintainer': 'Odoo Mates',

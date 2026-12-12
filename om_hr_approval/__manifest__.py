@@ -1,7 +1,7 @@
 {
     'name': 'HR Approvals',
     'version': '20.0.1.1.3',
-    'category': 'Human Resources',
+    'category': 'Human Resources/Payroll',
     'summary': 'Approvals by the manager, the department manager, the coach or HR, and HR requests of the employees',
     'author': 'Odoo Mates',
     'maintainer': 'Odoo Mates',
