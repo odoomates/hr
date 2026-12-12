@@ -1,6 +1,6 @@
 {
     'name': 'HR Lateness Payroll',
-    'version': '20.0.1.0.3',
+    'version': '20.0.1.0.4',
     'category': 'Human Resources',
     'summary': 'The lateness penalties of a month taken off the payslips, as payroll adjustments',
     'author': 'Odoo Mates',
