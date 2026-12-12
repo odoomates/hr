@@ -237,14 +237,15 @@ class HrAnnouncementRead(models.Model):
     company_id = fields.Many2one(related='announcement_id.company_id', store=True)
     read_date = fields.Datetime(string='Read On')
     ack_date = fields.Datetime(string='Acknowledged On')
-    is_read = fields.Boolean(compute='_compute_is', store=True, aggregator='sum')
-    is_acknowledged = fields.Boolean(compute='_compute_is', store=True, aggregator='sum')
+    # 1 or 0, to be summed in the report (a boolean cannot be summed)
+    read_count = fields.Integer(compute='_compute_counts', store=True, string='Read')
+    ack_count = fields.Integer(compute='_compute_counts', store=True, string='Acknowledged')
 
     _announcement_employee_uniq = models.Constraint('UNIQUE(announcement_id, employee_id)',
                                                     'An announcement reaches an employee once.')
 
     @api.depends('read_date', 'ack_date')
-    def _compute_is(self):
+    def _compute_counts(self):
         for line in self:
-            line.is_read = bool(line.read_date)
-            line.is_acknowledged = bool(line.ack_date)
+            line.read_count = int(bool(line.read_date))
+            line.ack_count = int(bool(line.ack_date))
