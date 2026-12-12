@@ -1,6 +1,6 @@
 {
     'name': 'HR Portal: Policies',
-    'version': '20.0.1.0.4',
+    'version': '20.0.1.0.5',
     'category': 'Human Resources/Payroll',
     'summary': 'Employees read and agree to the company policies, or sign them, on the website portal',
     'author': 'Odoo Mates',

@@ -1,6 +1,6 @@
 {
     'name': 'HR Assets',
-    'version': '20.0.1.0.4',
+    'version': '20.0.1.0.5',
     'category': 'Human Resources/Payroll',
     'summary': 'Employee assets and equipment: handover with a signed form, return, loss, charges and history',
     'author': 'Odoo Mates',

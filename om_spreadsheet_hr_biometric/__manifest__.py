@@ -1,6 +1,6 @@
 {
     'name': 'Biometric Attendance Machine - Dashboard',
-    'version': '20.0.1.0.4',
+    'version': '20.0.1.0.5',
     'category': 'Human Resources/Payroll',
     'summary': 'Biometric attendance dashboard for Odoo 20 Community: punches by day and device, unknown users, '
                'errors, attendances to review, devices',
