@@ -1,6 +1,6 @@
 {
     'name': 'Odoo 20 HR Payroll Accounting',
-    'version': '1.2.6',
+    'version': '1.2.7',
     'category': 'Human Resources/Payroll',
     'summary': 'Payroll accounting for Odoo 20 Community: payslip journal entries and salary payments',
     'description': 'Connects the payroll to Accounting. Each confirmed payslip posts a journal entry built from the '
