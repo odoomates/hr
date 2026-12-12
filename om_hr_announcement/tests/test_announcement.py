@@ -63,6 +63,11 @@ class TestAnnouncement(TransactionCase):
         self.assertEqual(self.env['hr.announcement'].with_user(self.user_a).systray_data()['count'], 0)
         announcement.invalidate_recordset()
         self.assertEqual((announcement.read_rate, announcement.ack_rate), (50.0, 50.0))
+        report = self.env['hr.announcement.read'].with_user(self.hr_user).formatted_read_group(
+            [('announcement_id', '=', announcement.id)], ['announcement_id'],
+            ['read_count:sum', 'ack_count:sum', '__count'])
+        self.assertEqual([(row['read_count:sum'], row['ack_count:sum'], row['__count']) for row in report],
+                         [(1, 1, 2)], 'the report counts who read and who acknowledged')
         self.assertEqual(self.env['hr.announcement'].with_user(self.user_a).search(
             [('my_state', '=', 'acknowledged')]), announcement)
 

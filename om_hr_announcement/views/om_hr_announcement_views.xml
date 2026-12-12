@@ -221,8 +221,8 @@
             <pivot string="Announcement Recipients">
                 <field name="department_id" type="row"/>
                 <field name="announcement_id" type="col"/>
-                <field name="is_read" type="measure"/>
-                <field name="is_acknowledged" type="measure"/>
+                <field name="read_count" type="measure"/>
+                <field name="ack_count" type="measure"/>
             </pivot>
         </field>
     </record>
