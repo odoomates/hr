@@ -49,10 +49,19 @@ class ResourceMixin(models.AbstractModel):
             day_hours[start.date()] += (stop - start).total_seconds() / 3600
 
         # compute number of days as quarters
-        days = sum(
-            float_utils.round(ROUNDING_FACTOR * day_hours[day] / day_total[day]) / ROUNDING_FACTOR
-            for day in day_hours
-        )
+        if calendar.flexible_hours:
+            # a flexible calendar spreads its weekly hours from the first day of the range asked for, so the hours of
+            # the margin above fall on other days: its days are counted on its average hours per day instead
+            hours_per_day = calendar.hours_per_day
+            days = sum(
+                float_utils.round(ROUNDING_FACTOR * hours / hours_per_day) / ROUNDING_FACTOR
+                for hours in day_hours.values()
+            ) if hours_per_day else 0
+        else:
+            days = sum(
+                float_utils.round(ROUNDING_FACTOR * day_hours[day] / day_total[day]) / ROUNDING_FACTOR
+                for day in day_hours
+            )
         return {
             'days': days,
             'hours': sum(day_hours.values()),
