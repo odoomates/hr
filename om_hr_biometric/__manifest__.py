@@ -1,7 +1,7 @@
 {
     'name': 'Biometric Attendance Machine - ZKTeco, eSSL, Fingerprint, Face',
     'version': '20.0.1.0.3',
-    'category': 'Human Resources/Attendances',
+    'category': 'Human Resources',
     'summary': 'ZKTeco and eSSL biometric devices: punches pushed to Odoo (ADMS), check-in and check-out modes, '
                'device users, fingerprints, daily and absence reports',
     'author': 'Odoo Mates',

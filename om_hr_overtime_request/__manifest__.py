@@ -1,7 +1,7 @@
 {
     'name': 'Overtime Pre-Approval',
     'version': '20.0.1.0.4',
-    'category': 'Human Resources/Attendances',
+    'category': 'Human Resources',
     'summary': 'Authorise overtime in advance; overtime beyond it waits for the manager to accept or reject',
     'author': 'Odoo Mates',
     'maintainer': 'Odoo Mates',
