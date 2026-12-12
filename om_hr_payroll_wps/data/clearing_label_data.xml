@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- the WPS files of Qatar name the bank of each account by its short name, e.g. QNB or CBQ -->
+        <record id="clearing_label_qa" model="clearing.label">
+            <field name="name">Bank Short Name (WPS)</field>
+            <field name="country_id" ref="base.qa"/>
+        </record>
+
+    </data>
+</odoo>

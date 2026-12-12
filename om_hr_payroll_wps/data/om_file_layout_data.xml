@@ -1,0 +1,445 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <record id="layout_wps_qatar_sif" model="file.layout">
+            <field name="name">WPS Qatar SIF</field>
+            <field name="sequence">20</field>
+            <field name="model_id" ref="om_hr_payroll.model_hr_payslip"/>
+            <field name="file_format">csv</field>
+            <field name="column_titles" eval="True"/>
+            <field name="header_titles" eval="True"/>
+            <field name="wps_format">qa</field>
+            <field name="file_name">SIF_{employer_id}_{bank_code}_{date}_{time}</field>
+            <field name="extension">csv</field>
+            <field name="description">The Salary Information File of the Wage Protection System of Qatar: the employer
+record (titles, then values), then one record per employee (titles, then
+values), in CSV. The QID of the employee, or their visa number without a QID;
+the net salary as the basic salary, plus the extra income, less the deductions.
+Name: SIF_employer ID_bank short name_date_time.csv.</field>
+        </record>
+
+        <record id="layout_wps_qatar_sif_header_employer" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_qatar_sif"/>
+            <field name="section">header</field>
+            <field name="sequence">10</field>
+            <field name="name">Employer EID</field>
+            <field name="expression">wps_file['employer_id']</field>
+            <field name="required" eval="True"/>
+            <field name="width">8</field>
+        </record>
+        <record id="layout_wps_qatar_sif_header_date" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_qatar_sif"/>
+            <field name="section">header</field>
+            <field name="sequence">20</field>
+            <field name="name">File Creation Date</field>
+            <field name="expression">now</field>
+            <field name="value_type">date</field>
+            <field name="date_format">%Y%m%d</field>
+        </record>
+        <record id="layout_wps_qatar_sif_header_time" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_qatar_sif"/>
+            <field name="section">header</field>
+            <field name="sequence">30</field>
+            <field name="name">File Creation Time</field>
+            <field name="expression">now</field>
+            <field name="value_type">date</field>
+            <field name="date_format">%H%M</field>
+        </record>
+        <record id="layout_wps_qatar_sif_header_payer" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_qatar_sif"/>
+            <field name="section">header</field>
+            <field name="sequence">40</field>
+            <field name="name">Payer EID</field>
+            <field name="expression">wps_file['payer_id']</field>
+            <field name="width">8</field>
+        </record>
+        <record id="layout_wps_qatar_sif_header_payer_qid" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_qatar_sif"/>
+            <field name="section">header</field>
+            <field name="sequence">50</field>
+            <field name="name">Payer QID</field>
+            <field name="expression">wps_file['payer_qid']</field>
+            <field name="width">11</field>
+        </record>
+        <record id="layout_wps_qatar_sif_header_bank" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_qatar_sif"/>
+            <field name="section">header</field>
+            <field name="sequence">60</field>
+            <field name="name">Payer Bank Short Name</field>
+            <field name="expression">wps_file['bank_code']</field>
+            <field name="required" eval="True"/>
+            <field name="width">4</field>
+        </record>
+        <record id="layout_wps_qatar_sif_header_iban" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_qatar_sif"/>
+            <field name="section">header</field>
+            <field name="sequence">70</field>
+            <field name="name">Payer IBAN</field>
+            <field name="expression">wps_file['iban']</field>
+            <field name="required" eval="True"/>
+            <field name="width">29</field>
+        </record>
+        <record id="layout_wps_qatar_sif_header_month" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_qatar_sif"/>
+            <field name="section">header</field>
+            <field name="sequence">80</field>
+            <field name="name">Salary Year and Month</field>
+            <field name="expression">wps_file['period']</field>
+            <field name="value_type">date</field>
+            <field name="date_format">%Y%m</field>
+        </record>
+        <record id="layout_wps_qatar_sif_header_total" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_qatar_sif"/>
+            <field name="section">header</field>
+            <field name="sequence">90</field>
+            <field name="name">Total Salaries</field>
+            <field name="expression">wps_file['total']</field>
+            <field name="value_type">decimal</field>
+        </record>
+        <record id="layout_wps_qatar_sif_header_count" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_qatar_sif"/>
+            <field name="section">header</field>
+            <field name="sequence">100</field>
+            <field name="name">Total Records</field>
+            <field name="expression">wps_file['count']</field>
+            <field name="value_type">integer</field>
+        </record>
+        <record id="layout_wps_qatar_sif_header_version" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_qatar_sif"/>
+            <field name="section">header</field>
+            <field name="sequence">110</field>
+            <field name="name">SIF Version</field>
+            <field name="expression">'1'</field>
+        </record>
+
+        <record id="layout_wps_qatar_sif_line_sequence" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_qatar_sif"/>
+            <field name="sequence">10</field>
+            <field name="name">Record Sequence</field>
+            <field name="expression">str(index).zfill(6)</field>
+            <field name="width">6</field>
+        </record>
+        <record id="layout_wps_qatar_sif_line_qid" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_qatar_sif"/>
+            <field name="sequence">20</field>
+            <field name="name">Employee QID</field>
+            <field name="expression">wps['qid']</field>
+            <field name="width">11</field>
+        </record>
+        <record id="layout_wps_qatar_sif_line_visa" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_qatar_sif"/>
+            <field name="sequence">30</field>
+            <field name="name">Employee Visa ID</field>
+            <field name="expression">wps['visa_id']</field>
+            <field name="width">12</field>
+        </record>
+        <record id="layout_wps_qatar_sif_line_name" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_qatar_sif"/>
+            <field name="sequence">40</field>
+            <field name="name">Employee Name</field>
+            <field name="expression">wps['name']</field>
+            <field name="required" eval="True"/>
+            <field name="width">70</field>
+        </record>
+        <record id="layout_wps_qatar_sif_line_bank" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_qatar_sif"/>
+            <field name="sequence">50</field>
+            <field name="name">Employee Bank Short Name</field>
+            <field name="expression">wps['bank_code']</field>
+            <field name="required" eval="True"/>
+            <field name="width">4</field>
+        </record>
+        <record id="layout_wps_qatar_sif_line_account" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_qatar_sif"/>
+            <field name="sequence">60</field>
+            <field name="name">Employee Account</field>
+            <field name="expression">wps['account']</field>
+            <field name="required" eval="True"/>
+            <field name="width">29</field>
+        </record>
+        <record id="layout_wps_qatar_sif_line_frequency" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_qatar_sif"/>
+            <field name="sequence">70</field>
+            <field name="name">Salary Frequency</field>
+            <field name="expression">'M'</field>
+        </record>
+        <record id="layout_wps_qatar_sif_line_days" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_qatar_sif"/>
+            <field name="sequence">80</field>
+            <field name="name">Number of Working days</field>
+            <field name="expression">wps['worked_days']</field>
+            <field name="value_type">integer</field>
+        </record>
+        <record id="layout_wps_qatar_sif_line_net" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_qatar_sif"/>
+            <field name="sequence">90</field>
+            <field name="name">Net Salary</field>
+            <field name="expression">net</field>
+            <field name="value_type">decimal</field>
+        </record>
+        <record id="layout_wps_qatar_sif_line_basic" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_qatar_sif"/>
+            <field name="sequence">100</field>
+            <field name="name">Basic Salary</field>
+            <field name="expression">wps['basic']</field>
+            <field name="value_type">decimal</field>
+        </record>
+        <record id="layout_wps_qatar_sif_line_hours" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_qatar_sif"/>
+            <field name="sequence">110</field>
+            <field name="name">Extra hours</field>
+            <field name="expression">wps['overtime_hours']</field>
+            <field name="value_type">decimal</field>
+        </record>
+        <record id="layout_wps_qatar_sif_line_extra" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_qatar_sif"/>
+            <field name="sequence">120</field>
+            <field name="name">Extra income</field>
+            <field name="expression">wps['extra']</field>
+            <field name="value_type">decimal</field>
+        </record>
+        <record id="layout_wps_qatar_sif_line_deductions" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_qatar_sif"/>
+            <field name="sequence">130</field>
+            <field name="name">Deductions</field>
+            <field name="expression">wps['deductions']</field>
+            <field name="value_type">decimal</field>
+        </record>
+        <record id="layout_wps_qatar_sif_line_payment_type" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_qatar_sif"/>
+            <field name="sequence">140</field>
+            <field name="name">Payment Type</field>
+            <field name="expression">''</field>
+            <field name="width">50</field>
+        </record>
+        <record id="layout_wps_qatar_sif_line_notes" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_qatar_sif"/>
+            <field name="sequence">150</field>
+            <field name="name">Notes / Comments</field>
+            <field name="expression">wps['notes']</field>
+            <field name="width">300</field>
+        </record>
+        <record id="layout_wps_qatar_sif_line_housing" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_qatar_sif"/>
+            <field name="sequence">160</field>
+            <field name="name">Housing Allowance</field>
+            <field name="expression">wps['housing']</field>
+            <field name="value_type">decimal</field>
+        </record>
+        <record id="layout_wps_qatar_sif_line_food" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_qatar_sif"/>
+            <field name="sequence">170</field>
+            <field name="name">Food Allowance</field>
+            <field name="expression">wps['food']</field>
+            <field name="value_type">decimal</field>
+        </record>
+        <record id="layout_wps_qatar_sif_line_transport" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_qatar_sif"/>
+            <field name="sequence">180</field>
+            <field name="name">Transportation Allowance</field>
+            <field name="expression">wps['transport']</field>
+            <field name="value_type">decimal</field>
+        </record>
+        <record id="layout_wps_qatar_sif_line_overtime" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_qatar_sif"/>
+            <field name="sequence">190</field>
+            <field name="name">Over Time Allowance</field>
+            <field name="expression">wps['overtime']</field>
+            <field name="value_type">decimal</field>
+        </record>
+        <record id="layout_wps_qatar_sif_line_reason" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_qatar_sif"/>
+            <field name="sequence">200</field>
+            <field name="name">Deduction Reason Code</field>
+            <field name="expression">wps['deduction_reason']</field>
+            <field name="width">2</field>
+        </record>
+        <record id="layout_wps_qatar_sif_line_extra1" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_qatar_sif"/>
+            <field name="sequence">210</field>
+            <field name="name">Extra Field 1</field>
+            <field name="expression">''</field>
+        </record>
+        <record id="layout_wps_qatar_sif_line_extra2" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_qatar_sif"/>
+            <field name="sequence">220</field>
+            <field name="name">Extra Field 2</field>
+            <field name="expression">''</field>
+        </record>
+
+        <record id="layout_wps_uae_sif" model="file.layout">
+            <field name="name">WPS UAE SIF</field>
+            <field name="sequence">30</field>
+            <field name="model_id" ref="om_hr_payroll.model_hr_payslip"/>
+            <field name="file_format">csv</field>
+            <field name="column_titles" eval="False"/>
+            <field name="wps_format">ae</field>
+            <field name="file_name">{employer_id}{stamp}</field>
+            <field name="extension">SIF</field>
+            <field name="description">The Salary Information File of the Wage Protection System of the UAE: one EDR
+record per employee, an EVP record after it for the split of the variable pay,
+and the SCR record of the employer last, in CSV with the .SIF extension. The
+fixed and the variable pay add up to the net salary. Name: employer ID (13
+digits) followed by the date and time (YYMMDDHHMMSS).</field>
+        </record>
+
+        <record id="layout_wps_uae_sif_line_type" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_uae_sif"/>
+            <field name="sequence">10</field>
+            <field name="name">Record Type</field>
+            <field name="expression">record_type</field>
+        </record>
+        <record id="layout_wps_uae_sif_line_person" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_uae_sif"/>
+            <field name="sequence">20</field>
+            <field name="name">Employee Unique ID</field>
+            <field name="expression">wps['person_id']</field>
+            <field name="required" eval="True"/>
+            <field name="width">35</field>
+        </record>
+        <record id="layout_wps_uae_sif_line_routing" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_uae_sif"/>
+            <field name="sequence">30</field>
+            <field name="name">Routing Code of the Agent</field>
+            <field name="expression">wps['bank_code']</field>
+            <field name="required" eval="True"/>
+            <field name="width">9</field>
+        </record>
+        <record id="layout_wps_uae_sif_line_account" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_uae_sif"/>
+            <field name="sequence">40</field>
+            <field name="name">Account with Agent / Housing</field>
+            <field name="expression">wps['account'] if record_type == 'EDR' else wps['evp'][0]</field>
+            <field name="required" eval="True"/>
+            <field name="width">23</field>
+        </record>
+        <record id="layout_wps_uae_sif_line_start" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_uae_sif"/>
+            <field name="sequence">50</field>
+            <field name="name">Pay Start Date / Conveyance</field>
+            <field name="expression">period_from if record_type == 'EDR' else wps['evp'][1]</field>
+            <field name="value_type">date</field>
+            <field name="date_format">%Y-%m-%d</field>
+        </record>
+        <record id="layout_wps_uae_sif_line_end" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_uae_sif"/>
+            <field name="sequence">60</field>
+            <field name="name">Pay End Date / Medical</field>
+            <field name="expression">period_to if record_type == 'EDR' else wps['evp'][2]</field>
+            <field name="value_type">date</field>
+            <field name="date_format">%Y-%m-%d</field>
+        </record>
+        <record id="layout_wps_uae_sif_line_days" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_uae_sif"/>
+            <field name="sequence">70</field>
+            <field name="name">Days in Period / Annual Passage</field>
+            <field name="expression">wps['calendar_days'] if record_type == 'EDR' else wps['evp'][3]</field>
+        </record>
+        <record id="layout_wps_uae_sif_line_fixed" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_uae_sif"/>
+            <field name="sequence">80</field>
+            <field name="name">Income Fixed / Overtime</field>
+            <field name="expression">wps['fixed'] if record_type == 'EDR' else wps['evp'][4]</field>
+            <field name="value_type">decimal</field>
+        </record>
+        <record id="layout_wps_uae_sif_line_variable" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_uae_sif"/>
+            <field name="sequence">90</field>
+            <field name="name">Income Variable / Other Allowances</field>
+            <field name="expression">wps['variable'] if record_type == 'EDR' else wps['evp'][5]</field>
+            <field name="value_type">decimal</field>
+        </record>
+        <record id="layout_wps_uae_sif_line_leave" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_uae_sif"/>
+            <field name="sequence">100</field>
+            <field name="name">Days on Leave / Leave Encashment</field>
+            <field name="expression">wps['unpaid_days'] if record_type == 'EDR' else wps['evp'][6]</field>
+        </record>
+
+        <record id="layout_wps_uae_sif_footer_type" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_uae_sif"/>
+            <field name="section">footer</field>
+            <field name="sequence">10</field>
+            <field name="name">Record Type</field>
+            <field name="expression">'SCR'</field>
+        </record>
+        <record id="layout_wps_uae_sif_footer_employer" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_uae_sif"/>
+            <field name="section">footer</field>
+            <field name="sequence">20</field>
+            <field name="name">Employer Unique ID</field>
+            <field name="expression">wps_file['employer_id']</field>
+            <field name="required" eval="True"/>
+            <field name="width">35</field>
+        </record>
+        <record id="layout_wps_uae_sif_footer_routing" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_uae_sif"/>
+            <field name="section">footer</field>
+            <field name="sequence">30</field>
+            <field name="name">Routing Code of the Employer Bank</field>
+            <field name="expression">wps_file['bank_code']</field>
+            <field name="required" eval="True"/>
+            <field name="width">9</field>
+        </record>
+        <record id="layout_wps_uae_sif_footer_date" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_uae_sif"/>
+            <field name="section">footer</field>
+            <field name="sequence">40</field>
+            <field name="name">File Creation Date</field>
+            <field name="expression">now</field>
+            <field name="value_type">date</field>
+            <field name="date_format">%Y-%m-%d</field>
+        </record>
+        <record id="layout_wps_uae_sif_footer_time" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_uae_sif"/>
+            <field name="section">footer</field>
+            <field name="sequence">50</field>
+            <field name="name">File Creation Time</field>
+            <field name="expression">now</field>
+            <field name="value_type">date</field>
+            <field name="date_format">%H%M</field>
+        </record>
+        <record id="layout_wps_uae_sif_footer_month" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_uae_sif"/>
+            <field name="section">footer</field>
+            <field name="sequence">60</field>
+            <field name="name">Salary Month</field>
+            <field name="expression">wps_file['period']</field>
+            <field name="value_type">date</field>
+            <field name="date_format">%m%Y</field>
+        </record>
+        <record id="layout_wps_uae_sif_footer_count" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_uae_sif"/>
+            <field name="section">footer</field>
+            <field name="sequence">70</field>
+            <field name="name">EDR Count</field>
+            <field name="expression">wps_file['count']</field>
+            <field name="value_type">integer</field>
+        </record>
+        <record id="layout_wps_uae_sif_footer_total" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_uae_sif"/>
+            <field name="section">footer</field>
+            <field name="sequence">80</field>
+            <field name="name">Total Salary</field>
+            <field name="expression">wps_file['total']</field>
+            <field name="value_type">decimal</field>
+        </record>
+        <record id="layout_wps_uae_sif_footer_currency" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_uae_sif"/>
+            <field name="section">footer</field>
+            <field name="sequence">90</field>
+            <field name="name">Payment Currency</field>
+            <field name="expression">'AED'</field>
+        </record>
+        <record id="layout_wps_uae_sif_footer_reference" model="file.layout.column">
+            <field name="layout_id" ref="layout_wps_uae_sif"/>
+            <field name="section">footer</field>
+            <field name="sequence">100</field>
+            <field name="name">Employer Reference</field>
+            <field name="expression">(records.payslip_run_id[:1].name or '')[:35]</field>
+            <field name="width">35</field>
+        </record>
+
+    </data>
+</odoo>

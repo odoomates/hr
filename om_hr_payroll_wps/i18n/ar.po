@@ -1,0 +1,609 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* om_hr_payroll_wps
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-12 07:47+0000\n"
+"PO-Revision-Date: 2026-12-12 07:47+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+
+#. module: om_hr_payroll_wps
+#. odoo-python
+#: code:addons/om_hr_payroll_wps/models/hr_payslip.py:0
+msgid ""
+"%(employee)s: an account in another bank than the payer is given by its "
+"IBAN, not %(account)s."
+msgstr ""
+"%(employee)s: يُذكر الحساب في بنك غير بنك الدافع برقم الآيبان، وليس "
+"%(account)s."
+
+#. module: om_hr_payroll_wps
+#. odoo-python
+#: code:addons/om_hr_payroll_wps/models/hr_payslip.py:0
+msgid "%(employee)s: the IBAN %(iban)s is not 29 characters."
+msgstr "%(employee)s: رقم الآيبان %(iban)s ليس 29 حرفًا."
+
+#. module: om_hr_payroll_wps
+#. odoo-python
+#: code:addons/om_hr_payroll_wps/models/hr_payslip.py:0
+msgid "%(employee)s: the QID %(qid)s is not 11 digits."
+msgstr "%(employee)s: رقم البطاقة الشخصية %(qid)s ليس 11 رقمًا."
+
+#. module: om_hr_payroll_wps
+#. odoo-python
+#: code:addons/om_hr_payroll_wps/models/hr_payslip.py:0
+msgid "%(employee)s: the WPS Person ID %(person)s is not 14 digits."
+msgstr ""
+"%(employee)s: الرقم الشخصي في نظام حماية الأجور %(person)s ليس 14 رقمًا."
+
+#. module: om_hr_payroll_wps
+#. odoo-python
+#: code:addons/om_hr_payroll_wps/models/hr_payslip.py:0
+msgid ""
+"%(employee)s: the account %(account)s has no clearing number, the WPS code "
+"of its bank."
+msgstr ""
+"%(employee)s: الحساب %(account)s بلا رقم مقاصة، وهو رمز بنكه في نظام حماية "
+"الأجور."
+
+#. module: om_hr_payroll_wps
+#. odoo-python
+#: code:addons/om_hr_payroll_wps/models/hr_payslip.py:0
+msgid ""
+"%(employee)s: the account %(account)s is not a UAE IBAN of 23 characters."
+msgstr "%(employee)s: الحساب %(account)s ليس آيبان إماراتيًا من 23 حرفًا."
+
+#. module: om_hr_payroll_wps
+#. odoo-python
+#: code:addons/om_hr_payroll_wps/models/hr_payslip.py:0
+msgid "%(employee)s: the account %(account)s is not trusted for payments."
+msgstr "%(employee)s: الحساب %(account)s غير موثوق للمدفوعات."
+
+#. module: om_hr_payroll_wps
+#. odoo-python
+#: code:addons/om_hr_payroll_wps/models/hr_payslip.py:0
+msgid "%(employee)s: the net salary is negative (%(net)s)."
+msgstr "%(employee)s: صافي الراتب سالب (%(net)s)."
+
+#. module: om_hr_payroll_wps
+#. odoo-python
+#: code:addons/om_hr_payroll_wps/models/hr_payslip.py:0
+msgid "%(employee)s: the pay period of %(payslip)s is not within one month."
+msgstr "%(employee)s: فترة الدفع في %(payslip)s لا تقع في شهر واحد."
+
+#. module: om_hr_payroll_wps
+#. odoo-python
+#: code:addons/om_hr_payroll_wps/models/hr_payslip.py:0
+msgid "%(employee)s: the payslip %(payslip)s is already in %(file)s."
+msgstr "%(employee)s: قسيمة الراتب %(payslip)s موجودة بالفعل في %(file)s."
+
+#. module: om_hr_payroll_wps
+#. odoo-python
+#: code:addons/om_hr_payroll_wps/models/hr_payslip.py:0
+msgid "%(employee)s: the routing code %(code)s is not 9 digits."
+msgstr "%(employee)s: رمز التوجيه %(code)s ليس 9 أرقام."
+
+#. module: om_hr_payroll_wps
+#. odoo-python
+#: code:addons/om_hr_payroll_wps/models/hr_payslip.py:0
+msgid ""
+"%(employee)s: the salary distribution splits the salary over %(count)s "
+"accounts, a WPS file pays it into one: %(account)s."
+msgstr ""
+"%(employee)s: توزيع الراتب يقسمه على %(count)s حسابات، وملف نظام حماية "
+"الأجور يدفعه في حساب واحد: %(account)s."
+
+#. module: om_hr_payroll_wps
+#. odoo-python
+#: code:addons/om_hr_payroll_wps/models/hr_payslip.py:0
+msgid ""
+"%(employee)s: the variable pay is more than the net salary, the fixed part "
+"would be negative."
+msgstr ""
+"%(employee)s: الأجر المتغير أكبر من صافي الراتب، فيصبح الجزء الثابت سالبًا."
+
+#. module: om_hr_payroll_wps
+#. odoo-python
+#: code:addons/om_hr_payroll_wps/models/hr_payslip.py:0
+msgid "%s has neither a QID (Identification No) nor a visa number."
+msgstr "ليس لدى %s رقم بطاقة شخصية (رقم الهوية) ولا رقم تأشيرة."
+
+#. module: om_hr_payroll_wps
+#. odoo-python
+#: code:addons/om_hr_payroll_wps/models/hr_payslip.py:0
+msgid "%s has no WPS Employer ID (Payroll settings)."
+msgstr "ليس لدى %s رقم صاحب العمل في نظام حماية الأجور (إعدادات الرواتب)."
+
+#. module: om_hr_payroll_wps
+#. odoo-python
+#: code:addons/om_hr_payroll_wps/models/hr_payslip.py:0
+msgid "%s has no WPS Payer Account (Payroll settings)."
+msgstr "ليس لدى %s حساب الدافع في نظام حماية الأجور (إعدادات الرواتب)."
+
+#. module: om_hr_payroll_wps
+#. odoo-python
+#: code:addons/om_hr_payroll_wps/models/hr_payslip.py:0
+msgid "%s has no WPS Person ID."
+msgstr "ليس لدى %s رقم شخصي في نظام حماية الأجور."
+
+#. module: om_hr_payroll_wps
+#. odoo-python
+#: code:addons/om_hr_payroll_wps/models/hr_payslip.py:0
+msgid "%s has no bank account."
+msgstr "ليس لدى %s حساب بنكي."
+
+#. module: om_hr_payroll_wps
+#. odoo-python
+#: code:addons/om_hr_payroll_wps/models/hr_payslip.py:0
+msgid "%s: the name needs at least two parts, as on the QID."
+msgstr "%s: يجب أن يتكون الاسم من جزأين على الأقل، كما في البطاقة الشخصية."
+
+#. module: om_hr_payroll_wps
+#: model:ir.model.fields.selection,name:om_hr_payroll_wps.selection__file_layout__wps_deduction_reason__01
+msgid "01 - Working hours"
+msgstr "01 - ساعات العمل"
+
+#. module: om_hr_payroll_wps
+#: model:ir.model.fields.selection,name:om_hr_payroll_wps.selection__file_layout__wps_deduction_reason__02
+msgid "02 - Work arrangements"
+msgstr "02 - ترتيبات العمل"
+
+#. module: om_hr_payroll_wps
+#: model:ir.model.fields.selection,name:om_hr_payroll_wps.selection__file_layout__wps_deduction_reason__03
+msgid "03 - Harm or damage"
+msgstr "03 - الضرر أو التلف"
+
+#. module: om_hr_payroll_wps
+#: model:ir.model.fields.selection,name:om_hr_payroll_wps.selection__file_layout__wps_deduction_reason__04
+msgid "04 - Advance payment"
+msgstr "04 - دفعة مقدمة"
+
+#. module: om_hr_payroll_wps
+#: model:ir.model.fields.selection,name:om_hr_payroll_wps.selection__file_layout__wps_deduction_reason__99
+msgid "99 - Other reasons"
+msgstr "99 - أسباب أخرى"
+
+#. module: om_hr_payroll_wps
+#. odoo-python
+#: code:addons/om_hr_payroll_wps/models/hr_payslip.py:0
+msgid ""
+"A WPS file is for one employer: export the payslips of each company apart."
+msgstr ""
+"ملف نظام حماية الأجور لصاحب عمل واحد: صدّر قسائم رواتب كل شركة على حدة."
+
+#. module: om_hr_payroll_wps
+#. odoo-python
+#: code:addons/om_hr_payroll_wps/models/hr_payslip.py:0
+msgid "A WPS file is for one salary month: the payslips are of %s months."
+msgstr "ملف نظام حماية الأجور لشهر رواتب واحد: قسائم الرواتب من %s أشهر."
+
+#. module: om_hr_payroll_wps
+#: model:ir.model.fields,help:om_hr_payroll_wps.field_file_layout__wps_format
+msgid ""
+"A salary file of the Wage Protection System: one line per payslip paid into "
+"one account, the salary split as the format asks, and the checks of the "
+"format before the file is sent."
+msgstr ""
+"ملف رواتب نظام حماية الأجور: سطر لكل قسيمة راتب تُدفع في حساب واحد، والراتب "
+"مقسم كما يطلب التنسيق، وفحوصات التنسيق قبل إرسال الملف."
+
+#. module: om_hr_payroll_wps
+#: model_terms:ir.ui.view,arch_db:om_hr_payroll_wps.om_file_layout_view_form_wps
+msgid "Allowances"
+msgstr "البدلات"
+
+#. module: om_hr_payroll_wps
+#: model:ir.model.fields,field_description:om_hr_payroll_wps.field_file_layout__wps_passage_codes
+msgid "Annual Passage Allowance"
+msgstr "بدل تذاكر السفر السنوية"
+
+#. module: om_hr_payroll_wps
+#: model:ir.model.fields,field_description:om_hr_payroll_wps.field_file_layout__wps_basic_codes
+msgid "Basic Salary"
+msgstr "الراتب الأساسي"
+
+#. module: om_hr_payroll_wps
+#: model:ir.model.fields,help:om_hr_payroll_wps.field_file_layout__wps_basic_codes
+#: model:ir.model.fields,help:om_hr_payroll_wps.field_file_layout__wps_encashment_codes
+#: model:ir.model.fields,help:om_hr_payroll_wps.field_file_layout__wps_food_codes
+#: model:ir.model.fields,help:om_hr_payroll_wps.field_file_layout__wps_housing_codes
+#: model:ir.model.fields,help:om_hr_payroll_wps.field_file_layout__wps_medical_codes
+#: model:ir.model.fields,help:om_hr_payroll_wps.field_file_layout__wps_overtime_codes
+#: model:ir.model.fields,help:om_hr_payroll_wps.field_file_layout__wps_passage_codes
+#: model:ir.model.fields,help:om_hr_payroll_wps.field_file_layout__wps_transport_codes
+msgid ""
+"Codes of salary rules or of salary rule categories, separated by commas: "
+"their lines are added up."
+msgstr "رموز قواعد الرواتب أو فئاتها، مفصولة بفواصل: تُجمع سطورها."
+
+#. module: om_hr_payroll_wps
+#: model:ir.model.fields,help:om_hr_payroll_wps.field_file_layout__wps_extra_codes
+msgid ""
+"Codes of salary rules or of salary rule categories, separated by commas: "
+"their lines are added up. Qatar: what is paid on top of the basic salary. "
+"The deductions are what takes the basic salary and the extra income down to "
+"the net salary."
+msgstr ""
+"رموز قواعد الرواتب أو فئاتها، مفصولة بفواصل: تُجمع سطورها. قطر: ما يُدفع فوق"
+" الراتب الأساسي. الخصومات هي ما ينزل بالراتب الأساسي والدخل الإضافي إلى صافي"
+" الراتب."
+
+#. module: om_hr_payroll_wps
+#: model:ir.model.fields,help:om_hr_payroll_wps.field_file_layout__wps_variable_codes
+msgid ""
+"Codes of salary rules or of salary rule categories, separated by commas: "
+"their lines are added up. UAE: the variable part of the salary. The fixed "
+"part is the rest of the net salary."
+msgstr ""
+"رموز قواعد الرواتب أو فئاتها، مفصولة بفواصل: تُجمع سطورها. الإمارات: الجزء "
+"المتغير من الراتب. الجزء الثابت هو باقي صافي الراتب."
+
+#. module: om_hr_payroll_wps
+#: model:ir.model,name:om_hr_payroll_wps.model_res_company
+msgid "Company"
+msgstr "الشركة"
+
+#. module: om_hr_payroll_wps
+#: model:ir.model,name:om_hr_payroll_wps.model_res_config_settings
+msgid "Config Settings"
+msgstr "إعدادات التهيئة"
+
+#. module: om_hr_payroll_wps
+#: model:ir.model.fields,field_description:om_hr_payroll_wps.field_file_layout__wps_deduction_reason
+msgid "Deduction Reason"
+msgstr "سبب الخصم"
+
+#. module: om_hr_payroll_wps
+#: model:ir.model.fields,field_description:om_hr_payroll_wps.field_file_export_wizard__display_name
+#: model:ir.model.fields,field_description:om_hr_payroll_wps.field_file_layout__display_name
+#: model:ir.model.fields,field_description:om_hr_payroll_wps.field_hr_employee__display_name
+#: model:ir.model.fields,field_description:om_hr_payroll_wps.field_hr_payslip__display_name
+#: model:ir.model.fields,field_description:om_hr_payroll_wps.field_res_company__display_name
+#: model:ir.model.fields,field_description:om_hr_payroll_wps.field_res_config_settings__display_name
+msgid "Display Name"
+msgstr "اسم العرض"
+
+#. module: om_hr_payroll_wps
+#: model:ir.model,name:om_hr_payroll_wps.model_hr_employee
+msgid "Employee"
+msgstr "الموظف"
+
+#. module: om_hr_payroll_wps
+#: model_terms:ir.ui.view,arch_db:om_hr_payroll_wps.res_config_settings_view_form_wps
+msgid "Employer"
+msgstr "صاحب العمل"
+
+#. module: om_hr_payroll_wps
+#: model:ir.model,name:om_hr_payroll_wps.model_file_export_wizard
+msgid "Export a File"
+msgstr "تصدير ملف"
+
+#. module: om_hr_payroll_wps
+#: model:ir.model.fields,field_description:om_hr_payroll_wps.field_file_layout__wps_extra_codes
+msgid "Extra Income"
+msgstr "الدخل الإضافي"
+
+#. module: om_hr_payroll_wps
+#: model:ir.model,name:om_hr_payroll_wps.model_file_layout
+msgid "File Layout"
+msgstr "تخطيط الملف"
+
+#. module: om_hr_payroll_wps
+#: model:ir.model.fields,field_description:om_hr_payroll_wps.field_file_layout__wps_food_codes
+msgid "Food Allowance"
+msgstr "بدل الطعام"
+
+#. module: om_hr_payroll_wps
+#: model:ir.model.fields,field_description:om_hr_payroll_wps.field_file_layout__header_titles
+msgid "Header Titles"
+msgstr "عناوين الترويسة"
+
+#. module: om_hr_payroll_wps
+#: model:ir.model.fields,field_description:om_hr_payroll_wps.field_file_layout__wps_housing_codes
+msgid "Housing Allowance"
+msgstr "بدل السكن"
+
+#. module: om_hr_payroll_wps
+#: model:ir.model.fields,field_description:om_hr_payroll_wps.field_file_export_wizard__id
+#: model:ir.model.fields,field_description:om_hr_payroll_wps.field_file_layout__id
+#: model:ir.model.fields,field_description:om_hr_payroll_wps.field_hr_employee__id
+#: model:ir.model.fields,field_description:om_hr_payroll_wps.field_hr_payslip__id
+#: model:ir.model.fields,field_description:om_hr_payroll_wps.field_res_company__id
+#: model:ir.model.fields,field_description:om_hr_payroll_wps.field_res_config_settings__id
+msgid "ID"
+msgstr "المعرف"
+
+#. module: om_hr_payroll_wps
+#: model:ir.model.fields,field_description:om_hr_payroll_wps.field_file_layout__wps_encashment_codes
+msgid "Leave Encashment"
+msgstr "بدل الإجازة النقدي"
+
+#. module: om_hr_payroll_wps
+#: model:ir.model.fields,field_description:om_hr_payroll_wps.field_file_layout__wps_medical_codes
+msgid "Medical Allowance"
+msgstr "البدل الطبي"
+
+#. module: om_hr_payroll_wps
+#: model:ir.model.fields,field_description:om_hr_payroll_wps.field_file_layout__wps_overtime_codes
+msgid "Overtime Allowance"
+msgstr "بدل العمل الإضافي"
+
+#. module: om_hr_payroll_wps
+#: model:ir.model.fields,field_description:om_hr_payroll_wps.field_res_config_settings__wps_company_partner_id
+msgid "Partner"
+msgstr "الشريك"
+
+#. module: om_hr_payroll_wps
+#: model:ir.model,name:om_hr_payroll_wps.model_hr_payslip
+msgid "Pay Slip"
+msgstr "قسيمة الراتب"
+
+#. module: om_hr_payroll_wps
+#: model_terms:ir.ui.view,arch_db:om_hr_payroll_wps.res_config_settings_view_form_wps
+msgid "Payer Account"
+msgstr "حساب الدافع"
+
+#. module: om_hr_payroll_wps
+#: model:ir.module.module,shortdesc:base.module_om_hr_payroll_wps
+msgid "Payroll WPS Files"
+msgstr "ملفات نظام حماية الأجور للرواتب"
+
+#. module: om_hr_payroll_wps
+#: model:ir.model.fields.selection,name:om_hr_payroll_wps.selection__file_layout__wps_format__qa
+msgid "Qatar SIF"
+msgstr "ملف معلومات الرواتب - قطر"
+
+#. module: om_hr_payroll_wps
+#: model:ir.model.fields,help:om_hr_payroll_wps.field_res_company__wps_payer_qid
+#: model:ir.model.fields,help:om_hr_payroll_wps.field_res_config_settings__wps_payer_qid
+msgid ""
+"Qatar: the QID of the person paying the salaries from a personal account. "
+"Leave empty when the company pays from its own account."
+msgstr ""
+"قطر: رقم البطاقة الشخصية للشخص الذي يدفع الرواتب من حساب شخصي. اتركه فارغًا "
+"عندما تدفع الشركة من حسابها."
+
+#. module: om_hr_payroll_wps
+#: model:ir.model.fields,help:om_hr_payroll_wps.field_file_layout__wps_deduction_reason
+msgid ""
+"Qatar: the reason code given with the deductions. With 99, the notes list "
+"the deduction lines."
+msgstr "قطر: رمز السبب المرفق بالخصومات. مع 99، تذكر الملاحظات سطور الخصم."
+
+#. module: om_hr_payroll_wps
+#: model_terms:ir.ui.view,arch_db:om_hr_payroll_wps.om_file_layout_view_form_wps
+msgid "Salary"
+msgstr "الراتب"
+
+#. module: om_hr_payroll_wps
+#: model:ir.model.fields,help:om_hr_payroll_wps.field_file_layout__header_titles
+msgid ""
+"Start the header with a row of the titles of its columns, e.g. for the Qatar"
+" SIF."
+msgstr ""
+"ابدأ الترويسة بصف من عناوين أعمدتها، مثلًا لملف معلومات الرواتب في قطر."
+
+#. module: om_hr_payroll_wps
+#: model:file.layout,description:om_hr_payroll_wps.layout_wps_qatar_sif
+msgid ""
+"The Salary Information File of the Wage Protection System of Qatar: the employer\n"
+"record (titles, then values), then one record per employee (titles, then\n"
+"values), in CSV. The QID of the employee, or their visa number without a QID;\n"
+"the net salary as the basic salary, plus the extra income, less the deductions.\n"
+"Name: SIF_employer ID_bank short name_date_time.csv."
+msgstr ""
+"ملف معلومات الرواتب لنظام حماية الأجور في قطر: سجل صاحب العمل (العناوين ثم "
+"القيم)، ثم سجل لكل موظف (العناوين ثم القيم)، بصيغة CSV. رقم البطاقة الشخصية "
+"للموظف، أو رقم تأشيرته إن لم تكن لديه بطاقة؛ وصافي الراتب هو الراتب الأساسي "
+"مضافًا إليه الدخل الإضافي ومطروحًا منه الخصومات. الاسم: SIF_employer ID_bank"
+" short name_date_time.csv."
+
+#. module: om_hr_payroll_wps
+#: model:file.layout,description:om_hr_payroll_wps.layout_wps_uae_sif
+msgid ""
+"The Salary Information File of the Wage Protection System of the UAE: one EDR\n"
+"record per employee, an EVP record after it for the split of the variable pay,\n"
+"and the SCR record of the employer last, in CSV with the .SIF extension. The\n"
+"fixed and the variable pay add up to the net salary. Name: employer ID (13\n"
+"digits) followed by the date and time (YYMMDDHHMMSS)."
+msgstr ""
+"ملف معلومات الرواتب لنظام حماية الأجور في الإمارات: سجل EDR لكل موظف، يليه "
+"سجل EVP لتقسيم الأجر المتغير، ثم سجل SCR لصاحب العمل في الأخير، بصيغة CSV "
+"وامتداد ‎.SIF. الأجر الثابت والمتغير يساويان صافي الراتب. الاسم: رقم صاحب "
+"العمل (13 رقمًا) يليه التاريخ والوقت (YYMMDDHHMMSS)."
+
+#. module: om_hr_payroll_wps
+#. odoo-python
+#: code:addons/om_hr_payroll_wps/models/hr_payslip.py:0
+msgid "The WPS Employer ID %s is not 7 or 8 digits."
+msgstr "رقم صاحب العمل في نظام حماية الأجور %s ليس 7 أو 8 أرقام."
+
+#. module: om_hr_payroll_wps
+#. odoo-python
+#: code:addons/om_hr_payroll_wps/models/hr_payslip.py:0
+msgid "The WPS Employer ID %s is not made of 13 to 35 letters and digits."
+msgstr "رقم صاحب العمل في نظام حماية الأجور %s ليس من 13 إلى 35 حرفًا ورقمًا."
+
+#. module: om_hr_payroll_wps
+#: model_terms:ir.ui.view,arch_db:om_hr_payroll_wps.res_config_settings_view_form_wps
+msgid ""
+"The account the salaries are paid from. Its clearing number is the WPS code "
+"of its bank: the short name in Qatar (QNB, CBQ...), the routing code in the "
+"UAE."
+msgstr ""
+"الحساب الذي تُدفع منه الرواتب. رقم المقاصة فيه هو رمز بنكه في نظام حماية "
+"الأجور: الاسم المختصر في قطر (QNB، CBQ...)، ورمز التوجيه في الإمارات."
+
+#. module: om_hr_payroll_wps
+#: model:ir.model.fields,help:om_hr_payroll_wps.field_res_company__wps_bank_account_id
+#: model:ir.model.fields,help:om_hr_payroll_wps.field_res_config_settings__wps_bank_account_id
+msgid ""
+"The account the salaries are paid from. Its clearing number is the bank code"
+" of the files: the short name of the bank in Qatar (e.g. QNB, CBQ), the "
+"routing code of the bank in the UAE. Leave empty to use the first account of"
+" the company."
+msgstr ""
+"الحساب الذي تُدفع منه الرواتب. رقم المقاصة فيه هو رمز البنك في الملفات: "
+"الاسم المختصر للبنك في قطر (مثل QNB، CBQ)، ورمز توجيه البنك في الإمارات. "
+"اتركه فارغًا لاستخدام أول حساب للشركة."
+
+#. module: om_hr_payroll_wps
+#: model_terms:ir.ui.view,arch_db:om_hr_payroll_wps.res_config_settings_view_form_wps
+msgid "The establishment ID of the company in the Wage Protection System."
+msgstr "رقم منشأة الشركة في نظام حماية الأجور."
+
+#. module: om_hr_payroll_wps
+#: model:ir.model.fields,help:om_hr_payroll_wps.field_res_company__wps_employer_id
+#: model:ir.model.fields,help:om_hr_payroll_wps.field_res_config_settings__wps_employer_id
+msgid ""
+"The establishment ID of the company in the Wage Protection System: the "
+"establishment card number in Qatar, the employer ID of the Ministry of Human"
+" Resources in the UAE."
+msgstr ""
+"رقم منشأة الشركة في نظام حماية الأجور: رقم بطاقة المنشأة في قطر، ورقم صاحب "
+"العمل لدى وزارة الموارد البشرية في الإمارات."
+
+#. module: om_hr_payroll_wps
+#: model_terms:ir.ui.view,arch_db:om_hr_payroll_wps.om_file_layout_view_form_wps
+msgid ""
+"The lines of the payslips added up into each part of the salary, by the\n"
+"                        codes of their salary rules or of their categories, separated by commas. The lines read\n"
+"                        <code>wps</code> (e.g. <code>wps['basic']</code>, <code>wps['qid']</code>), the header and\n"
+"                        the footer <code>wps_file</code> (e.g. <code>wps_file['employer_id']</code>)."
+msgstr ""
+"تُجمع سطور قسائم الرواتب في كل جزء من الراتب، حسب رموز قواعد الرواتب أو "
+"فئاتها، مفصولة بفواصل. تقرأ السطور <code>wps</code> (مثل "
+"<code>wps['basic']</code>، <code>wps['qid']</code>)، وتقرأ الترويسة والتذييل"
+" <code>wps_file</code> (مثل <code>wps_file['employer_id']</code>)."
+
+#. module: om_hr_payroll_wps
+#. odoo-python
+#: code:addons/om_hr_payroll_wps/models/hr_payslip.py:0
+msgid "The payer account %s has no clearing number, the WPS code of its bank."
+msgstr "حساب الدافع %s بلا رقم مقاصة، وهو رمز بنكه في نظام حماية الأجور."
+
+#. module: om_hr_payroll_wps
+#. odoo-python
+#: code:addons/om_hr_payroll_wps/models/hr_payslip.py:0
+msgid "The payer account %s is not a Qatar IBAN of 29 characters."
+msgstr "حساب الدافع %s ليس آيبان قطريًا من 29 حرفًا."
+
+#. module: om_hr_payroll_wps
+#. odoo-python
+#: code:addons/om_hr_payroll_wps/models/hr_payslip.py:0
+msgid "The routing code %s of the payer account is not 9 digits."
+msgstr "رمز التوجيه %s لحساب الدافع ليس 9 أرقام."
+
+#. module: om_hr_payroll_wps
+#. odoo-python
+#: code:addons/om_hr_payroll_wps/models/hr_payslip.py:0
+msgid "The salaries of a %(format)s are paid in %(currency)s."
+msgstr "تُدفع رواتب %(format)s بعملة %(currency)s."
+
+#. module: om_hr_payroll_wps
+#: model:ir.model.fields,field_description:om_hr_payroll_wps.field_file_layout__wps_transport_codes
+msgid "Transport Allowance"
+msgstr "بدل المواصلات"
+
+#. module: om_hr_payroll_wps
+#: model:ir.model.fields.selection,name:om_hr_payroll_wps.selection__file_layout__wps_format__ae
+msgid "UAE SIF"
+msgstr "ملف معلومات الرواتب - الإمارات"
+
+#. module: om_hr_payroll_wps
+#: model:ir.model.fields,help:om_hr_payroll_wps.field_file_layout__wps_evp
+msgid ""
+"UAE: an EVP record after the EDR record of each employee paid a variable "
+"part, with its split."
+msgstr "الإمارات: سجل EVP بعد سجل EDR لكل موظف يُدفع له جزء متغير، مع تقسيمه."
+
+#. module: om_hr_payroll_wps
+#: model:ir.model.fields,help:om_hr_payroll_wps.field_hr_employee__wps_person_id
+msgid ""
+"UAE: the personal number of the employee at the Ministry of Human Resources,"
+" printed on the labour card (14 digits). Qatar files read the Identification"
+" No (QID) instead."
+msgstr ""
+"الإمارات: الرقم الشخصي للموظف لدى وزارة الموارد البشرية، المطبوع على بطاقة "
+"العمل (14 رقمًا). ملفات قطر تقرأ رقم الهوية (البطاقة الشخصية) بدلًا منه."
+
+#. module: om_hr_payroll_wps
+#: model:ir.model.fields,field_description:om_hr_payroll_wps.field_file_layout__wps_variable_codes
+msgid "Variable Pay"
+msgstr "الأجر المتغير"
+
+#. module: om_hr_payroll_wps
+#: model:ir.model.fields,field_description:om_hr_payroll_wps.field_file_layout__wps_evp
+msgid "Variable Pay Records"
+msgstr "سجلات الأجر المتغير"
+
+#. module: om_hr_payroll_wps
+#: model_terms:ir.ui.view,arch_db:om_hr_payroll_wps.om_file_layout_view_form_wps
+msgid "WPS"
+msgstr "نظام حماية الأجور"
+
+#. module: om_hr_payroll_wps
+#: model:ir.model.fields,field_description:om_hr_payroll_wps.field_res_company__wps_employer_id
+#: model:ir.model.fields,field_description:om_hr_payroll_wps.field_res_config_settings__wps_employer_id
+msgid "WPS Employer ID"
+msgstr "رقم صاحب العمل (حماية الأجور)"
+
+#. module: om_hr_payroll_wps
+#: model:ir.model.fields,field_description:om_hr_payroll_wps.field_file_layout__wps_format
+msgid "WPS Format"
+msgstr "تنسيق نظام حماية الأجور"
+
+#. module: om_hr_payroll_wps
+#: model:ir.model.fields,field_description:om_hr_payroll_wps.field_res_company__wps_bank_account_id
+#: model:ir.model.fields,field_description:om_hr_payroll_wps.field_res_config_settings__wps_bank_account_id
+msgid "WPS Payer Account"
+msgstr "حساب الدافع (حماية الأجور)"
+
+#. module: om_hr_payroll_wps
+#: model:ir.model.fields,field_description:om_hr_payroll_wps.field_res_company__wps_payer_qid
+#: model:ir.model.fields,field_description:om_hr_payroll_wps.field_res_config_settings__wps_payer_qid
+msgid "WPS Payer QID"
+msgstr "البطاقة الشخصية للدافع (حماية الأجور)"
+
+#. module: om_hr_payroll_wps
+#: model:ir.model.fields,field_description:om_hr_payroll_wps.field_hr_employee__wps_person_id
+msgid "WPS Person ID"
+msgstr "الرقم الشخصي (حماية الأجور)"
+
+#. module: om_hr_payroll_wps
+#: model:file.layout,name:om_hr_payroll_wps.layout_wps_qatar_sif
+msgid "WPS Qatar SIF"
+msgstr "ملف معلومات الرواتب لحماية الأجور - قطر"
+
+#. module: om_hr_payroll_wps
+#: model_terms:ir.ui.view,arch_db:om_hr_payroll_wps.res_config_settings_view_form_wps
+msgid "WPS Salary Files"
+msgstr "ملفات رواتب نظام حماية الأجور"
+
+#. module: om_hr_payroll_wps
+#: model:file.layout,name:om_hr_payroll_wps.layout_wps_uae_sif
+msgid "WPS UAE SIF"
+msgstr "ملف معلومات الرواتب لحماية الأجور - الإمارات"
+
+#. module: om_hr_payroll_wps
+#: model:ir.module.module,summary:base.module_om_hr_payroll_wps
+msgid ""
+"Wage Protection System salary files from the payslips: Qatar SIF and UAE "
+"SIF, checked before they go to the bank"
+msgstr ""
+"ملفات رواتب نظام حماية الأجور من قسائم الرواتب: ملف قطر وملف الإمارات، "
+"مفحوصة قبل إرسالها إلى البنك"
+
+#. module: om_hr_payroll_wps
+#: model_terms:ir.ui.view,arch_db:om_hr_payroll_wps.res_config_settings_view_form_wps
+msgid "e.g. 10007230"
+msgstr "مثال: 10007230"
