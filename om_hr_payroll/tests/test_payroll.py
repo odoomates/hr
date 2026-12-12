@@ -1,4 +1,5 @@
 from datetime import date
+from unittest.mock import patch
 
 from odoo import Command
 from odoo.exceptions import AccessError, UserError
@@ -345,6 +346,7 @@ class TestPayroll(TransactionCase):
         action = run.action_send_payslips()
         self.assertEqual(action['params']['type'], 'warning')
         self.assertIn('No Email Employee', action['params']['message'])
+        self.env['hr.payslip']._cron_send_payslips()
         sent = run.slip_ids.filtered(lambda slip: slip.employee_id == self.employee)
         message = sent.message_ids.filtered(lambda message: message.message_type == 'comment')
         self.assertEqual(len(message), 1)
@@ -362,10 +364,156 @@ class TestPayroll(TransactionCase):
             active_model='hr.payslip', active_ids=(done | draft).ids).run()
         self.assertEqual(action['params']['type'], 'warning')
         self.assertIn('not confirmed', action['params']['message'])
+        self.env['hr.payslip']._cron_send_payslips()
         comments = (done | draft).message_ids.filtered(lambda message: message.message_type == 'comment')
         self.assertEqual(comments.model, 'hr.payslip')
         self.assertEqual(comments.res_id, done.id)
         self.assertEqual(len(comments), 1)
+
+    def _emails(self, payslips):
+        return payslips.message_ids.filtered(lambda message: message.message_type == 'comment'
+                                             and message.subject and message.subject.startswith('Payslip'))
+
+    def test_payslip_gross_and_net(self):
+        payslip = self._new_payslip(self.employee)
+        payslip.compute_sheet()
+        totals = self._totals(payslip)
+        self.assertEqual(payslip.gross_wage, totals['GROSS'])
+        self.assertEqual(payslip.net_wage, totals['NET'])
+        self.assertEqual(payslip.net_wage, 5500.0, 'wage 5000 + housing 1000 - tax 500')
+
+    def _send_queue(self):
+        self.env['hr.payslip']._cron_send_payslips()
+
+    def test_send_on_confirmation(self):
+        """ Each payslip is queued once confirmed, then emailed by the scheduled action; not the refunds; a
+            missing email is said. """
+        self.env.company.om_payroll_send_mode = 'confirm'
+        self.employee.work_email = 'payroll.employee@example.com'
+        without_email = self._create_employee('No Email Employee', wage=3000.0)
+        payslip = self._new_payslip(self.employee)
+        other = self._new_payslip(without_email)
+        (payslip | other).action_payslip_done()
+        self.assertEqual(payslip.email_state, 'to_send')
+        self.assertFalse(self._emails(payslip), 'emailed in the background, not while confirming')
+        self.assertEqual(other.email_state, 'not_sent')
+        self.assertIn('no work email', ' '.join(other.message_ids.mapped('body')))
+        self._send_queue()
+        self.assertEqual(payslip.email_state, 'sent')
+        self.assertEqual(len(self._emails(payslip)), 1)
+        self.assertTrue(self._emails(payslip).attachment_ids)
+        self.assertEqual(self._emails(payslip).partner_ids, self.employee.work_contact_id, 'to the employee')
+        mail = self.env['mail.mail'].search([('mail_message_id', 'in', self._emails(payslip).ids)])
+        self.assertEqual(mail.recipient_ids.email, 'payroll.employee@example.com')
+        self.assertEqual(mail.state, 'outgoing', 'left to the mail queue')
+        # sent by hand again: emailed again, on purpose
+        payslip.action_send_payslips()
+        self._send_queue()
+        self.assertEqual(len(self._emails(payslip)), 2)
+        payslip.refund_sheet()
+        refund = payslip.refund_ids
+        self.assertTrue(refund.credit_note)
+        self.assertEqual(refund.email_state, 'not_sent')
+        self._send_queue()
+        self.assertFalse(self._emails(refund))
+
+    def test_send_manually_by_default(self):
+        self.employee.work_email = 'payroll.employee@example.com'
+        payslip = self._new_payslip(self.employee)
+        payslip.action_payslip_done()
+        self.assertEqual(payslip.email_state, 'not_sent')
+        self._send_queue()
+        self.assertFalse(self._emails(payslip))
+        action = payslip.action_send_payslips()
+        self.assertIn('queued', action['params']['message'])
+        self.assertEqual(payslip.email_state, 'to_send')
+        self._send_queue()
+        self.assertEqual(payslip.email_state, 'sent')
+
+    def test_send_when_marked_paid(self):
+        self.env.company.om_payroll_send_mode = 'paid'
+        self.employee.work_email = 'payroll.employee@example.com'
+        payslip = self._new_payslip(self.employee)
+        payslip.action_payslip_done()
+        self.assertEqual(payslip.email_state, 'not_sent', 'not paid yet')
+        payslip.paid = True
+        self.assertEqual(payslip.email_state, 'to_send')
+        self._send_queue()
+        self.assertEqual(len(self._emails(payslip)), 1)
+        payslip.paid = False
+        payslip.paid = True
+        self._send_queue()
+        self.assertEqual(len(self._emails(payslip)), 1, 'emailed once')
+
+    def test_send_queue_in_batches(self):
+        """ The scheduled action goes through the whole queue, batch by batch; a payslip that fails goes back
+            to Not Sent with the reason and does not stop the others. """
+        employees = self.env['hr.employee']
+        for index in range(5):
+            employees |= self._create_employee(f'Queued Employee {index}', wage=3000.0, housing=0.0,
+                                               work_email=f'queued{index}@example.com')
+        run = self.env['hr.payslip.run'].create({
+            'name': 'August', 'date_start': date(2026, 8, 1), 'date_end': date(2026, 8, 31)})
+        wizard = self.env['hr.payslip.employees'].create({'employee_ids': [Command.set(employees.ids)]})
+        wizard.with_context(active_id=run.id).compute_sheet()
+        run.done_payslip_run()
+        run.action_send_payslips()
+        self.assertEqual(set(run.slip_ids.mapped('email_state')), {'to_send'})
+        failing = run.slip_ids[2]
+        original = type(failing)._send_by_email
+
+        def send_by_email(payslips):
+            if failing in payslips:
+                raise UserError('The PDF could not be made')
+            return original(payslips)
+
+        with patch.object(type(failing), '_send_by_email', send_by_email), \
+                self.assertLogs('odoo.addons.om_hr_payroll.models.hr_payslip', level='ERROR') as logs:
+            self.env['hr.payslip']._cron_send_payslips(batch_size=2)
+        self.assertEqual(len(logs.records), 1)
+        self.assertIn(f'The payslip {failing.id} could not be emailed', logs.output[0])
+        self.assertEqual(set((run.slip_ids - failing).mapped('email_state')), {'sent'})
+        self.assertEqual(failing.email_state, 'not_sent')
+        self.assertIn('The PDF could not be made', ' '.join(failing.message_ids.mapped('body')))
+        self.assertEqual(len(self._emails(run.slip_ids)), 4)
+
+    def test_batch_totals(self):
+        other = self._create_employee('Batch Total Employee', wage=3000.0, housing=0.0)
+        run = self.env['hr.payslip.run'].create({
+            'name': 'August', 'date_start': date(2026, 8, 1), 'date_end': date(2026, 8, 31)})
+        wizard = self.env['hr.payslip.employees'].create({'employee_ids': [Command.set((self.employee | other).ids)]})
+        wizard.with_context(active_id=run.id).compute_sheet()
+        self.assertEqual(run.gross_total, sum(run.slip_ids.mapped('gross_wage')))
+        self.assertEqual(run.net_total, 5500.0 + 2700.0)
+        run.slip_ids.filtered(lambda slip: slip.employee_id == other).action_payslip_cancel()
+        self.assertEqual(run.net_total, 5500.0, 'a rejected payslip is not counted')
+
+    def test_generate_payslips_of_a_department(self):
+        department = self.env['hr.department'].create({'name': 'Payroll Department'})
+        sub_department = self.env['hr.department'].create({'name': 'Payroll Team', 'parent_id': department.id})
+        self.employee.department_id = department
+        in_team = self._create_employee('Team Employee', department_id=sub_department.id)
+        elsewhere = self._create_employee('Elsewhere Employee')
+        left = self._create_employee('Left Employee', department_id=department.id,
+                                     contract_date_end=date(2026, 6, 30))
+        run = self.env['hr.payslip.run'].create({
+            'name': 'August', 'date_start': date(2026, 8, 1), 'date_end': date(2026, 8, 31)})
+        with Form(self.env['hr.payslip.employees'].with_context(active_id=run.id)) as wizard_form:
+            wizard_form.department_id = department
+        employees = wizard_form.record.employee_ids
+        self.assertIn(self.employee, employees)
+        self.assertIn(in_team, employees, 'the sub-departments too')
+        self.assertNotIn(elsewhere, employees)
+        self.assertNotIn(left, employees, 'not under contract in the period of the batch')
+
+    def test_net_in_words_on_the_payslip(self):
+        payslip = self._new_payslip(self.employee)
+        payslip.compute_sheet()
+        words = payslip.currency_id.amount_to_text(payslip.net_wage)
+        for report in ('om_hr_payroll.report_payslip', 'om_hr_payroll.report_payslip_details'):
+            html = self.env['ir.actions.report']._render_qweb_html(report, payslip.ids)[0].decode()
+            self.assertIn('Net Salary in words', html)
+            self.assertIn(words, html)
 
     def test_batch_payroll_analysis(self):
         run = self.env['hr.payslip.run'].create({

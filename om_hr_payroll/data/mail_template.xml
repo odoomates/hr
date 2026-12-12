@@ -5,8 +5,10 @@
         <record id="mail_template_payslip" model="mail.template">
             <field name="name">Payslip Template</field>
             <field name="model_id" ref="om_hr_payroll.model_hr_payslip"/>
-            <field name="email_from">{{ (user.email_formatted)}}</field>
-            <field name="email_to">{{ object.employee_id.work_email }}</field>
+            <field name="email_from">{{ (object.company_id.email_formatted or user.email_formatted) }}</field>
+            <!-- the work contact of the employee, not the default recipients of the payslip, which has none -->
+            <field name="use_default_to" eval="False"/>
+            <field name="partner_to">{{ object.employee_id.work_contact_id.id }}</field>
             <field name="subject">Payslip: {{ object.number }}</field>
             <field name="auto_delete" eval="True"/>
             <field name="body_html" type="html">
@@ -17,7 +19,7 @@
                     <br/>
                     Best Regards,
                     <br/>
-                    <t t-out="user.name"/>
+                    <t t-out="object.company_id.name or ''"/>
                     <br/>
                 </div>
             </field>

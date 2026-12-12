@@ -65,6 +65,7 @@
                                 </tr>
                             </tbody>
                         </table>
+                        <t t-call="om_hr_payroll.report_payslip_net_in_words"/>
 
                         <t t-call="om_hr_payroll.report_payslip_signature"/>
                     </div>

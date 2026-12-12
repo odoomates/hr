@@ -1374,8 +1374,8 @@ msgstr "Цалингийн дүрэм"
 #: code:addons/om_hr_payroll/models/hr_payslip.py:403
 #: code:addons/om_hr_payroll/models/hr_payslip.py:453
 #, python-format
-msgid "Salary Slip of %s for %s"
-msgstr "%s-н цалингийн хуудас %s хувьд"
+msgid "Salary Slip of %(employee)s for %(month)s"
+msgstr "%(employee)s-н цалингийн хуудас %(month)s хувьд"
 
 #. module: om_hr_payroll
 #: model:ir.model,name:om_hr_payroll.model_hr_payroll_structure

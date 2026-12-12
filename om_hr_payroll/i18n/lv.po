@@ -1355,8 +1355,8 @@ msgstr "Algas Noteikumi"
 #: code:addons/om_hr_payroll/models/hr_payslip.py:403
 #: code:addons/om_hr_payroll/models/hr_payslip.py:453
 #, python-format
-msgid "Salary Slip of %s for %s"
-msgstr "%s Alga priekš %s"
+msgid "Salary Slip of %(employee)s for %(month)s"
+msgstr "%(employee)s Alga priekš %(month)s"
 
 #. module: om_hr_payroll
 #: model:ir.model,name:om_hr_payroll.model_hr_payroll_structure

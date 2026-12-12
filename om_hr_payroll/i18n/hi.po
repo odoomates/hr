@@ -1153,7 +1153,7 @@ msgstr ""
 #: code:addons/om_hr_payroll/om_hr_payroll.py:640
 #: code:addons/om_hr_payroll/om_hr_payroll.py:699
 #, python-format
-msgid "Salary Slip of %s for %s"
+msgid "Salary Slip of %(employee)s for %(month)s"
 msgstr ""
 
 #. module: om_hr_payroll

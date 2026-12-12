@@ -71,7 +71,7 @@ REFUND_LINE_FIELDS = (
 # what may still be written on a confirmed payslip: the trail of what happened to it
 PAYSLIP_CLOSED_WRITABLE = {
     'state', 'paid', 'note', 'move_id', 'date', 'number', 'message_ids', 'message_follower_ids',
-    'activity_ids', 'line_ids', 'payslip_run_id',
+    'activity_ids', 'line_ids', 'payslip_run_id', 'email_state',
 }
 
 
@@ -118,6 +118,18 @@ class HrPayslip(models.Model):
         string='Payslip Inputs', copy=True
     )
     paid = fields.Boolean(string='Made Payment Order ? ', copy=False, tracking=True)
+    email_state = fields.Selection([
+        ('not_sent', 'Not Sent'),
+        ('to_send', 'To Send'),
+        ('sent', 'Sent'),
+    ], string='Email', default='not_sent', required=True, copy=False, readonly=True, index=True,
+        help='To Send: queued, the payslip is emailed to the employee in the background within a few minutes. '
+             'Sent: the payslip was emailed.')
+    currency_id = fields.Many2one(related='company_id.currency_id')
+    gross_wage = fields.Monetary(string='Gross', compute='_compute_wages', store=True,
+                                 help='The total of the Gross lines: what the employee earns before the deductions.')
+    net_wage = fields.Monetary(string='Net', compute='_compute_wages', store=True,
+                               help='The total of the Net lines: what the employee is paid.')
     note = fields.Text(string='Internal Note')
 
     version_id = fields.Many2one('hr.version', string='Employment Version/Contract', tracking=True, check_company=True)
@@ -136,6 +148,14 @@ class HrPayslip(models.Model):
     payslip_run_id = fields.Many2one('hr.payslip.run', string='Payslip Batches', copy=False, tracking=True,
                                      check_company=True)
     payslip_count = fields.Integer(compute='_compute_payslip_count', string="Payslip Computation Details")
+
+    @api.depends('line_ids.total', 'line_ids.category_id.code')
+    def _compute_wages(self):
+        for payslip in self:
+            payslip.gross_wage = sum(payslip.line_ids.filtered(
+                lambda line: line.category_id.code == 'GROSS').mapped('total'))
+            payslip.net_wage = sum(payslip.line_ids.filtered(
+                lambda line: line.category_id.code == 'NET').mapped('total'))
 
     @api.depends('refund_ids.state')
     def _compute_refunded(self):
@@ -256,7 +276,9 @@ class HrPayslip(models.Model):
         if not self.env.context.get('hr_payslip_keep_lines'):
             self.filtered(lambda payslip: not (
                 payslip.line_ids and payslip.company_id.om_payroll_keep_lines_on_confirm)).compute_sheet()
-        return self.write({'state': 'done'})
+        res = self.write({'state': 'done'})
+        self._send_automatically('confirm')
+        return res
 
     def action_payslip_cancel(self):
         self._check_cancel()
@@ -299,16 +321,72 @@ class HrPayslip(models.Model):
             'context': {}
         }
 
-    def action_send_payslips(self):
-        """ Email their payslip to the employees, with the payslip attached: only the confirmed payslips are sent. """
+    def _queue_email(self):
+        """ Queue the payslips to be emailed in the background by the Payroll: Email Payslips scheduled action:
+            emailing hundreds of payslips, each with its PDF, at once would not fit in one request. """
+        if self:
+            self.email_state = 'to_send'
+            self.env.ref('om_hr_payroll.ir_cron_send_payslips')._trigger()
+
+    def _send_by_email(self):
+        """ Email their payslip to the employees now, with the payslip attached, and mark the payslips sent. The
+            emails go to the outgoing mail queue, sent by the mail scheduler. Called by the scheduled action.
+            :return: the payslips emailed, and the ones whose employee has no work email """
         template = self.env.ref('om_hr_payroll.mail_template_payslip')
+        without_email = self.filtered(lambda payslip: not payslip.employee_id.work_email)
+        to_send = self - without_email
+        if to_send:
+            to_send.with_context(mail_notify_force_send=False).message_post_with_source(
+                template, message_type='comment', subtype_xmlid='mail.mt_comment')
+            to_send.email_state = 'sent'
+        if without_email:
+            without_email.email_state = 'not_sent'
+        return to_send, without_email
+
+    @api.model
+    def _cron_send_payslips(self, batch_size=20):
+        """ Email the payslips queued, batch_size at a time. From the scheduled action, the progress is committed
+            after each batch: a run stopped by its time limit goes on with the payslips left at the next run. A
+            payslip that cannot be emailed, e.g. its PDF fails, is put back to Not Sent and says why. """
+        domain = [('email_state', '=', 'to_send')]
+        while payslips := self.search(domain, limit=batch_size, order='id'):
+            for payslip in payslips:
+                try:
+                    with self.env.cr.savepoint():
+                        without_email = payslip.with_company(payslip.company_id)._send_by_email()[1]
+                except (UserError, ValidationError) as error:
+                    _logger.exception('The payslip %s could not be emailed', payslip.id)
+                    payslip.email_state = 'not_sent'
+                    payslip.message_post(body=_('Not emailed: %s', error.args[0]))
+                    continue
+                if without_email:
+                    payslip.message_post(body=_('Not emailed: the employee has no work email.'))
+            if self.env.context.get('cron_id') and not self.env['ir.cron']._commit_progress(
+                    len(payslips), remaining=self.search_count(domain)):
+                break
+
+    def _send_automatically(self, mode):
+        """ Queue the confirmed payslips of the companies that email them in this mode ('confirm' or 'paid'):
+            once each, and never the refunds. A payslip whose employee has no work email says so in its chatter. """
+        payslips = self.filtered(lambda payslip: payslip.state == 'done' and not payslip.credit_note
+                                 and payslip.email_state == 'not_sent'
+                                 and payslip.company_id.om_payroll_send_mode == mode)
+        without_email = payslips.filtered(lambda payslip: not payslip.employee_id.work_email)
+        for payslip in without_email:
+            payslip.message_post(body=_('Not emailed: the employee has no work email.'))
+        (payslips - without_email)._queue_email()
+        return payslips
+
+    def action_send_payslips(self):
+        """ Queue the confirmed payslips to be emailed to their employees, with the payslip attached, in the
+            background: only the confirmed payslips of employees with a work email are queued. """
         payslips = self.filtered(lambda payslip: payslip.state == 'done')
         not_done = self - payslips
         without_email = payslips.filtered(lambda payslip: not payslip.employee_id.work_email)
         to_send = payslips - without_email
-        if to_send:
-            to_send.message_post_with_source(template, message_type='comment', subtype_xmlid='mail.mt_comment')
-        message = _('%s payslip(s) sent.', len(to_send))
+        to_send._queue_email()
+        message = _('%s payslip(s) queued: they are emailed in the background within a few minutes.',
+                    len(to_send))
         if without_email:
             message += ' ' + _('Not sent, the employee has no work email: %s.',
                                ', '.join(without_email.mapped('employee_id.name')))
@@ -383,7 +461,10 @@ class HrPayslip(models.Model):
             if closed:
                 raise UserError(_('The payslip %s is confirmed: ask a payroll manager to change it.',
                                   closed[0].number or closed[0].name or ''))
-        return super().write(vals)
+        res = super().write(vals)
+        if vals.get('paid'):
+            self._send_automatically('paid')
+        return res
 
     def action_refresh_worked_days(self):
         """ Build the worked days of the draft payslips again from the calendar, the time off or the work entries,
@@ -418,8 +499,8 @@ class HrPayslip(models.Model):
 
             if not version_ids:
                 raise ValidationError(
-                    _("No running version/contract found for the employee: %s or no version in the given period"
-                      % payslip.employee_id.name))
+                    _("No running version/contract found for the employee: %s or no version in the given period",
+                      payslip.employee_id.name))
 
             lines = [(0, 0, line) for line in self._get_payslip_lines(version_ids, payslip.id)]
             payslip.write({'line_ids': lines, 'number': number})
@@ -974,7 +1055,7 @@ class HrPayslip(models.Model):
         employee = self.env['hr.employee'].browse(employee_id)
         locale = self.env.context.get('lang') or 'en_US'
         res['value'].update({
-            'name': _('Salary Slip of %s for %s') % (employee.name, str(
+            'name': _('Salary Slip of %(employee)s for %(month)s', employee=employee.name, month=str(
                 babel.dates.format_date(date=ttyme, format='MMMM-y', locale=locale))),
             'company_id': employee.company_id.id,
         })
@@ -1025,7 +1106,7 @@ class HrPayslip(models.Model):
 
         ttyme = datetime.combine(fields.Date.from_string(date_from), time.min)
         locale = self.env.context.get('lang') or 'en_US'
-        self.name = _('Salary Slip of %s for %s') % (employee.name, str(
+        self.name = _('Salary Slip of %(employee)s for %(month)s', employee=employee.name, month=str(
             babel.dates.format_date(date=ttyme, format='MMMM-y', locale=locale)))
         self.company_id = employee.company_id
 
@@ -1191,6 +1272,20 @@ class HrPayslipRun(models.Model):
     company_id = fields.Many2one('res.company', string='Company', required=True, default=lambda self: self.env.company)
     om_monthly = fields.Boolean(string='Monthly Batch', readonly=True, copy=False,
                                 help='Created by the monthly batch of the company.')
+    currency_id = fields.Many2one(related='company_id.currency_id')
+    gross_total = fields.Monetary(string='Gross', compute='_compute_totals', store=True,
+                                  help='The gross pay of the payslips of the batch that are not rejected; a refund '
+                                       'takes its amount off.')
+    net_total = fields.Monetary(string='Net', compute='_compute_totals', store=True,
+                                help='The net pay of the payslips of the batch that are not rejected; a refund takes '
+                                     'its amount off.')
+
+    @api.depends('slip_ids.gross_wage', 'slip_ids.net_wage', 'slip_ids.state', 'slip_ids.credit_note')
+    def _compute_totals(self):
+        for run in self:
+            payslips = run.slip_ids.filtered(lambda payslip: payslip.state != 'cancel')
+            run.gross_total = sum(-slip.gross_wage if slip.credit_note else slip.gross_wage for slip in payslips)
+            run.net_total = sum(-slip.net_wage if slip.credit_note else slip.net_wage for slip in payslips)
 
     def _generate_payslips(self, employees, skip_errors=False):
         """ A payslip of the period of the batch for each of the employees, computed. With skip_errors, an

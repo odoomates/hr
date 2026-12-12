@@ -84,7 +84,12 @@
                     <field name="name"/>
                     <field name="date_from"/>
                     <field name="date_to"/>
+                    <field name="currency_id" column_invisible="1"/>
+                    <field name="gross_wage" optional="hide" sum="Total Gross"/>
+                    <field name="net_wage" optional="show" sum="Total Net"/>
                     <field name="state"/>
+                    <field name="email_state" optional="hide" widget="badge"
+                           decoration-info="email_state == 'to_send'" decoration-success="email_state == 'sent'"/>
                     <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/>
                     <field name="payslip_run_id" column_invisible="1"/>
                 </list>
@@ -191,6 +196,7 @@
                                     <field name="date_to" class="oe_inline" readonly="state != 'draft'"/>
                                 </div>
                                 <field name="number" readonly="state != 'draft'"/>
+                                <field name="email_state" invisible="email_state == 'not_sent'"/>
                             </group>
                             <group>
                                 <field name="version_id"
@@ -339,6 +345,9 @@
                     <field name="date_from"/>
                     <filter string="Draft" name="draft" domain="[('state','=','draft')]" help="Draft Slip"/>
                     <filter string="Done" name="done" domain="[('state','=','done')]" help="Done Slip"/>
+                    <separator/>
+                    <filter string="Email To Send" name="email_to_send" domain="[('email_state', '=', 'to_send')]"/>
+                    <filter string="Emailed" name="emailed" domain="[('email_state', '=', 'sent')]"/>
                     <field name="employee_id"/>
                     <field name="payslip_run_id"/>
                     <group>
@@ -413,6 +422,9 @@
                     <field name="date_start"/>
                     <field name="date_end"/>
                     <field name="credit_note"/>
+                    <field name="currency_id" column_invisible="1"/>
+                    <field name="gross_total" optional="hide" sum="Total Gross"/>
+                    <field name="net_total" optional="show" sum="Total Net"/>
                     <field name="state"/>
                 </list>
             </field>
@@ -491,6 +503,9 @@
                                 <field name="credit_note" readonly="state != 'draft'"/>
                                 <field name="company_id" readonly="state != 'draft'" groups="base.group_multi_company"
                                        options="{'no_create': True}"/>
+                                <field name="currency_id" invisible="1"/>
+                                <field name="gross_total" invisible="not slip_ids"/>
+                                <field name="net_total" invisible="not slip_ids"/>
                             </group>
                         </group>
                         <notebook>

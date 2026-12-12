@@ -32,6 +32,13 @@
         </div>
     </template>
 
+    <template id="report_payslip_net_in_words">
+        <p t-if="o.net_wage" class="text-end mb-4">
+            <span class="text-muted">Net Salary in words:</span>
+            <span class="fw-bold" t-out="o.currency_id.amount_to_text(o.net_wage)"/>
+        </p>
+    </template>
+
     <template id="report_payslip_signature">
         <div class="row mt-5">
             <div class="col-4 offset-8 text-center">
@@ -93,6 +100,7 @@
                                 </table>
                             </div>
                         </div>
+                        <t t-call="om_hr_payroll.report_payslip_net_in_words"/>
 
                         <t t-call="om_hr_payroll.report_payslip_signature"/>
                     </div>

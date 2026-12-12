@@ -1390,8 +1390,8 @@ msgstr "Salaris definities"
 #: code:addons/om_hr_payroll/models/hr_payslip.py:403
 #: code:addons/om_hr_payroll/models/hr_payslip.py:453
 #, python-format
-msgid "Salary Slip of %s for %s"
-msgstr "Loonafschrift van %s voor %s"
+msgid "Salary Slip of %(employee)s for %(month)s"
+msgstr "Loonafschrift van %(employee)s voor %(month)s"
 
 #. module: om_hr_payroll
 #: model:ir.model,name:om_hr_payroll.model_hr_payroll_structure
