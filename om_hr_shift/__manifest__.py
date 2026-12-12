@@ -1,7 +1,7 @@
 {
     'name': 'Shifts',
     'version': '20.0.1.0.6',
-    'category': 'Human Resources/Shifts',
+    'category': 'Human Resources',
     'summary': 'Shift planning and rosters on the planning Gantt: shift templates, rotations, open shifts, '
                'shift swaps, unavailability, rest checks',
     'author': 'Odoo Mates',

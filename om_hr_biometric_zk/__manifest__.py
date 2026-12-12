@@ -1,7 +1,7 @@
 {
     'name': 'Biometric Attendance Machine - TCP/UDP',
     'version': '20.0.1.0.3',
-    'category': 'Human Resources/Attendances',
+    'category': 'Human Resources',
     'summary': 'ZKTeco and eSSL devices read by Odoo over the network (TCP/UDP port 4370): punches, users, clock',
     'author': 'Odoo Mates',
     'maintainer': 'Odoo Mates',

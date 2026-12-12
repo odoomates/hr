@@ -1,7 +1,7 @@
 {
     'name': 'Shift Allowances in Payroll',
     'version': '20.0.1.0.4',
-    'category': 'Human Resources/Payroll',
+    'category': 'Human Resources',
     'summary': 'Pay the allowance of each published shift on the payslips, e.g. a night shift allowance',
     'author': 'Odoo Mates',
     'maintainer': 'Odoo Mates',
