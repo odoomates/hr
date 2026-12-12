@@ -1,6 +1,6 @@
 {
     'name': 'HR Dashboards',
-    'version': '20.0.1.0.5',
+    'version': '20.0.1.0.6',
     'category': 'Human Resources/Payroll',
     'summary': 'HR dashboard for Odoo 20 Community: headcount, joiners, leavers, turnover, service, contracts '
                'ending',

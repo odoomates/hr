@@ -1,6 +1,6 @@
 {
     'name': 'Odoo 20 HR Payroll',
-    'version': '2.5.11',
+    'version': '2.5.12',
     'category': 'Human Resources/Payroll',
     'summary': 'Payroll for Odoo 20 Community: salary structures and rules, payslips, payslip batches and reports',
     'description': 'Payroll for Odoo 20 Community. Salary structures built from salary rules (fixed, percentage or '

@@ -1,6 +1,6 @@
 {
     'name': 'HR Appraisals',
-    'version': '20.0.1.1.5',
+    'version': '20.0.1.1.6',
     'category': 'Human Resources/Payroll',
     'summary': 'Employee appraisals: self assessment, manager review, rating, goals, probation reviews, '
                'review cycles, goal alignment, one-on-ones, 9-box and calibration',

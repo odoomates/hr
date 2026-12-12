@@ -1,6 +1,6 @@
 {
     'name': 'Shifts and Time Off in the Planning',
-    'version': '20.0.1.0.4',
+    'version': '20.0.1.0.5',
     'category': 'Human Resources/Payroll',
     'summary': 'A time off that takes an employee off their shifts keeps their working hours: the time off still '
                'counts',

@@ -1,6 +1,6 @@
 {
     'name': 'HR Portal',
-    'version': '20.0.1.0.5',
+    'version': '20.0.1.0.6',
     'category': 'Human Resources/Payroll',
     'summary': 'Employee self-service portal: profile, payslips, time off, loans, certificates, documents and more on '
                'the website',

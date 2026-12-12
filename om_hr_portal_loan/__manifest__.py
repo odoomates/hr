@@ -1,6 +1,6 @@
 {
     'name': 'HR Portal: Loans',
-    'version': '20.0.1.0.5',
+    'version': '20.0.1.0.6',
     'category': 'Human Resources/Payroll',
     'summary': 'Employees ask for loans and salary advances and follow their repayment on the website portal',
     'author': 'Odoo Mates',

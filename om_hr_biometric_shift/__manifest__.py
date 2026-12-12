@@ -1,6 +1,6 @@
 {
     'name': 'Biometric Attendance Machine - Shifts',
-    'version': '20.0.1.0.7',
+    'version': '20.0.1.0.8',
     'category': 'Human Resources/Payroll',
     'summary': 'Punches read against the published shifts: a missed punch no longer turns the check-ins and '
                'check-outs around',
