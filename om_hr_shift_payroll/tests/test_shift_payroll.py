@@ -71,3 +71,37 @@ class TestShiftPayroll(TransactionCase):
         september.action_payslip_cancel()
         self.assertFalse(self.shifts.payslip_id)
         self.assertEqual(self.total(self.payslip(10)), 60, 'due again on the next payslip')
+
+
+@tagged('post_install', '-at_install')
+class TestNightShiftPeriod(TransactionCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        night = cls.env.ref('om_hr_shift.template_night')  # 22:00 to 06:00, a half-hour break at 02:00
+        cls.employee = cls.env['hr.employee'].create({
+            'name': 'Month End Worker', 'tz': 'Asia/Kolkata', 'date_version': date(2026, 1, 1),
+            'contract_date_start': date(2026, 1, 1), 'wage': 3000.0,
+            'struct_id': cls.env.ref('om_hr_payroll.structure_base').id})
+        cls.employee._start_rostering(date(2026, 10, 1))
+        cls.env['om.planning.slot'].create([
+            night._shift_values(day, cls.employee)
+            for day in (date(2026, 10, 31), date(2026, 11, 29), date(2026, 11, 30))]).action_publish()
+
+    def worked(self, month, last_day, source):
+        self.env.company.om_payroll_worked_days_source = source
+        with Form(self.env['hr.payslip']) as form:
+            form.employee_id = self.employee
+            form.date_from = date(2026, month, 1)
+            form.date_to = date(2026, month, last_day)
+        line = form.record.worked_days_line_ids.filtered(lambda line: line.code == 'WORK100')
+        return line.number_of_hours, line.number_of_days
+
+    def test_shift_paid_in_the_month_it_starts(self):
+        for source in ('work_entries', 'schedule'):
+            with self.subTest(source=source):
+                self.assertAlmostEqual(self.worked(10, 31, source)[0], 7.5, 2, 'the night of the 31st, all of it')
+                self.assertAlmostEqual(self.worked(11, 30, source)[0], 15.0, 2, 'the nights of the 29th and the 30th')
+                self.assertAlmostEqual(self.worked(12, 31, source)[0], 0.0, 2, 'no night starts in December')
+        self.assertEqual(self.worked(11, 30, 'work_entries')[1], 15.0 / 8, 'days from the hours, as for any employee')

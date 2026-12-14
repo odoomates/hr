@@ -1,3 +1,5 @@
+from datetime import UTC
+
 from odoo import api, fields, models
 from odoo.tools import sql
 
@@ -94,6 +96,28 @@ class HrPayslip(models.Model):
                 payslip.input_line_ids = [(0, 0, {
                     'name': name, 'code': SHIFT_CODE, 'amount': amount, 'version_id': version.id, 'sequence': 85,
                 })]
+
+    @api.model
+    def _om_worked_days_window(self, version, date_from, date_to):
+        """ A shift is paid on the payslip of the day it starts: a night shift running past the end of the period
+            is counted in full, and the morning of one running into its start is left to the period before. """
+        start, stop = super()._om_worked_days_window(version, date_from, date_to)
+        resource = version.employee_id.resource_id
+        if not resource:
+            return start, stop
+        tz = start.tzinfo
+
+        def shift_end(moment):
+            """ :return: the end of the shift of the employee running at `moment`, if any """
+            moment_utc = moment.astimezone(UTC).replace(tzinfo=None)
+            shifts = self.env['om.planning.slot'].sudo().search([
+                ('resource_ids', 'in', resource.ids), ('state', '=', 'published'),
+                ('start_datetime', '<', moment_utc), ('end_datetime', '>', moment_utc),
+            ]).filtered(lambda shift: shift._shift_on_roster())
+            end = max(shifts.mapped('end_datetime'), default=None)
+            return end and end.replace(tzinfo=UTC).astimezone(tz)
+
+        return shift_end(start) or start, shift_end(stop) or stop
 
     def _shift_release(self):
         """ The allowances of the payslips are to pay again: the payslip is cancelled or refunded. """

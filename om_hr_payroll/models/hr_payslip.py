@@ -1,4 +1,4 @@
-from odoo import Command, api, fields, models, _
+from odoo import SUPERUSER_ID, Command, api, fields, models, _
 from odoo.exceptions import AccessError, UserError, ValidationError
 
 from .hr_rule_parameter import RuleParameters
@@ -8,7 +8,7 @@ import logging
 from datetime import date, datetime, time
 from markupsafe import Markup
 from dateutil.relativedelta import relativedelta
-from pytz import timezone
+from pytz import timezone, utc
 
 _logger = logging.getLogger(__name__)
 
@@ -622,9 +622,29 @@ class HrPayslip(models.Model):
         if start > stop:
             return 0.0, 0.0
         data = version.employee_id._get_work_days_data(
-            datetime.combine(start, time.min), datetime.combine(stop, time.max), calendar=calendar,
-            compute_leaves=False)
+            *self._om_worked_days_window(version, start, stop), calendar=calendar, compute_leaves=False)
         return data['days'], data['hours']
+
+    @api.model
+    def _om_worked_days_window(self, version, date_from, date_to):
+        """ :return: the start and the end of the time the payslip counts, in the timezone of the version: the
+            whole days of the period. A shift running past midnight at either end is cut there; a module may move
+            the ends, e.g. to keep each shift on the payslip of the day it starts. """
+        tz = timezone(version._get_tz())
+        return (tz.localize(datetime.combine(date_from, time.min)),
+                tz.localize(datetime.combine(date_to, time.max)))
+
+    @api.model
+    def _om_work_entries(self, versions, start, stop):
+        """ :return: the work entry values of `versions` between two datetimes, as `generate_work_entries` gives
+            them for whole days """
+        start = start.astimezone(utc).replace(tzinfo=None)
+        stop = stop.astimezone(utc).replace(tzinfo=None)
+        entries = []
+        for company, company_versions in versions.grouped('company_id').items():
+            entries += company_versions.with_user(SUPERUSER_ID).with_company(company)._generate_work_entries(
+                start, stop)
+        return entries
 
     @api.model
     def _om_worked_days_from_work_entries(self, version, calendar, date_from, date_to):
@@ -640,7 +660,7 @@ class HrPayslip(models.Model):
         # a payslip is computed with one version, but each version gives the work entries of its own days: take
         # them from every version of the period, e.g. a contract amended in the middle of the month
         versions = version.employee_id._get_versions_with_contract_overlap_with_period(date_from, date_to) or version
-        entries = versions.generate_work_entries(date_from, date_to)
+        entries = self._om_work_entries(versions, *self._om_worked_days_window(version, date_from, date_to))
         overtime_types = self.env['hr.time.rule'].sudo().with_context(active_test=False).search([]).work_entry_type_id
         out_of_contract = self.env.ref('hr_work_entry.generic_hr_work_entry_type_out_of_contract',
                                        raise_if_not_found=False)
@@ -718,8 +738,8 @@ class HrPayslip(models.Model):
                 res.extend(self._om_worked_days_from_work_entries(version, calendar, date_from, date_to))
                 continue
 
-            day_from = datetime.combine(fields.Date.from_string(date_from), time.min)
-            day_to = datetime.combine(fields.Date.from_string(date_to), time.max)
+            day_from, day_to = self._om_worked_days_window(
+                version, fields.Date.to_date(date_from), fields.Date.to_date(date_to))
 
             # compute leave days
             leaves = {}
