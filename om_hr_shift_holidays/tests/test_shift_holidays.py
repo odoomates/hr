@@ -15,6 +15,8 @@ class TestShiftHolidays(TransactionCase):
         cls.employee = cls.env['hr.employee'].create({
             'name': 'Rostered Employee', 'user_id': cls.user.id, 'tz': 'UTC',
             'date_version': date(2026, 1, 1), 'contract_date_start': date(2026, 1, 1)})
+        # the demo data has a mandatory day in a week, i.e. on the day of the test when it runs on a Monday
+        cls.env['hr.leave.mandatory.day'].search([]).unlink()
         # a day to come: the planning only changes the slots not over yet
         today = date.today()
         cls.day = today + timedelta(days=7 - today.weekday())
