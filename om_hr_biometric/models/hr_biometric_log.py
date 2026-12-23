@@ -1,5 +1,7 @@
 from datetime import datetime, time, timedelta
 
+import pytz
+
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools import format_datetime
@@ -11,6 +13,11 @@ VERIFY_TYPES = [('finger', 'Fingerprint'), ('face', 'Face'), ('card', 'Card'), (
 # verify modes the devices send with a punch
 VERIFY_CODES = {'0': 'password', '1': 'finger', '2': 'card', '3': 'password', '4': 'card', '15': 'face',
                 '25': 'palm'}
+
+# punches received later than this are left to process again by hand
+LATE_DELAY = timedelta(days=7)
+# a punch belongs to a shift from this long before its start to this long after its end
+SHIFT_MARGIN = timedelta(hours=4)
 
 
 class HrBiometricLog(models.Model):
@@ -87,14 +94,60 @@ class HrBiometricLog(models.Model):
             fails keeps its error; the others go on. """
         logs = self.sudo().filtered(lambda log: log.state in ('new', 'unmapped'))
         logs._find_employees()
-        logs = logs.filtered(lambda log: log.state == 'new').sorted(lambda log: (log.timestamp, log.id))
-        for log in logs:
+        logs = logs.filtered(lambda log: log.state == 'new')
+        for employee_logs in logs.grouped('employee_id').values():
+            if not employee_logs._process_late():
+                employee_logs._process_in_order()
+        return True
+
+    def _process_late(self):
+        """ Punches of one employee older than others already processed (a device that was offline): the attendances
+            made since are made again, all the punches in the order of time. Left as they are when somebody changed
+            them, when an attendance was entered by hand since, or when a punch would be lost.
+            :return: whether the punches are processed """
+        first = min(self.mapped('timestamp'))
+        if fields.Datetime.now() - first > LATE_DELAY:
+            return False
+        employee = self.employee_id
+        later = self.sudo().search([('employee_id', '=', employee.id), ('timestamp', '>', first),
+                                    ('state', 'in', ('done', 'ignored', 'error')), ('id', 'not in', self.ids)])
+        if not later:
+            return False
+        Attendance = self.env['hr.attendance'].sudo()
+        domain = [('employee_id', '=', employee.id)] + Attendance._biometric_domain()
+        attendances = Attendance.search(domain + [('check_in', '>', first)])
+        around = Attendance.search(domain + [('check_in', '<=', first)], order='check_in desc', limit=1)
+        # closed for want of a check-out: this punch may be it
+        if around and (around in later.attendance_id or around.biometric_review
+                       or (around.check_out and around.check_out > first)):
+            attendances |= around
+        logs = later | self.sudo().search([('attendance_id', 'in', attendances.ids)])
+        if logs.attendance_id - attendances or not attendances._biometric_untouched(logs):
+            return False
+        done = logs.filtered(lambda log: log.state == 'done')
+        try:
+            with self.env.cr.savepoint():
+                logs._reset(attendances)
+                (self | logs)._process_in_order()
+                if any(log.state == 'error' for log in done):
+                    raise UserError(self.env._('There are later attendances: process the period again.'))
+        except (UserError, ValidationError):
+            self.env.invalidate_all()
+            return False
+        return True
+
+    def _reset(self, attendances):
+        """ Forget what the punches became, and delete `attendances`. """
+        self.write({'state': 'new', 'punch': False, 'attendance_id': False, 'message': False})
+        attendances.unlink()
+
+    def _process_in_order(self):
+        for log in self.sorted(lambda log: (log.timestamp, log.id)):
             try:
                 with self.env.cr.savepoint():
                     log._process_one()
             except (UserError, ValidationError) as error:
                 log.write({'state': 'error', 'message': str(error.args[0] if error.args else error)})
-        return True
 
     def _find_employees(self):
         """ Set the device user and the employee of the punches; those of no employee are unmapped. """
@@ -120,6 +173,9 @@ class HrBiometricLog(models.Model):
             return self._skip(self.env._('The status %s is ignored.', self.status))
         last = self._last_attendance()
         open_ok = bool(last and not last.check_out and not self._is_forgotten(last))
+        if punch == 'span':
+            punch = 'out' if last and self._is_same_shift(last) else 'in'
+            open_ok = punch == 'out' and not last.check_out
         if punch == 'toggle':
             punch = self._toggle(last, open_ok)
         if punch == 'in':
@@ -134,6 +190,29 @@ class HrBiometricLog(models.Model):
         """ :return: 'in' or 'out', for a punch that alternates; `open_ok`: an attendance is open. Hook. """
         return 'out' if open_ok else 'in'
 
+    def _is_same_shift(self, attendance):
+        """ :return: whether the punch belongs to the shift `attendance` started. """
+        if self.timestamp - attendance.check_in > self._max_shift():
+            return False
+        if self.device_id.attendance_mode != 'schedule':
+            return True
+        shift, started = self._shift_at(self.timestamp), self._shift_at(attendance.check_in)
+        # a punch away from any shift goes on with the last one
+        return not shift or not started or shift == started
+
+    def _shift_at(self, moment):
+        """ :return: (start, stop) of the shift of the working schedule nearest to `moment` (all in UTC), or None when
+            none is near. Hook for other schedules. """
+        return self._nearest_shift(moment, self.employee_id._biometric_shifts(
+            pytz.utc.localize(moment - timedelta(days=2)), pytz.utc.localize(moment + timedelta(days=2))))
+
+    @staticmethod
+    def _nearest_shift(moment, shifts):
+        """ :return: the (start, stop) of `shifts` nearest to `moment`, None beyond the margin """
+        near = [(max(start - moment, moment - stop, timedelta(0)), start, stop) for start, stop in shifts
+                if start - SHIFT_MARGIN <= moment <= stop + SHIFT_MARGIN]
+        return min(near)[1:] if near else None
+
     def _max_shift(self):
         return timedelta(hours=self.device_id.company_id.biometric_max_shift or 16.0)
 
@@ -145,7 +224,7 @@ class HrBiometricLog(models.Model):
         ], limit=1))
 
     def _attendance_domain(self):
-        return [('employee_id', '=', self.employee_id.id)]
+        return [('employee_id', '=', self.employee_id.id)] + self.env['hr.attendance']._biometric_domain()
 
     def _last_attendance(self):
         return self.env['hr.attendance'].search(self._attendance_domain() + [('check_in', '<=', self.timestamp)],
@@ -198,7 +277,8 @@ class HrBiometricLog(models.Model):
             return self._skip(self.env._('Within an existing attendance.'))
         if last and last.in_mode == 'biometric' and self.timestamp - last.check_in <= self._max_shift():
             # a later check-out of the same shift: the last one counts
-            last.write({'check_out': self.timestamp, 'out_mode': 'biometric', 'out_device_id': self.device_id.id})
+            last.write({'check_out': self.timestamp, 'out_mode': 'biometric', 'out_device_id': self.device_id.id,
+                        'biometric_review': False})
             return self._done('out', last, self.env._('Later check-out of the same attendance.'))
         return self._fail(self.env._('Check-out without a check-in.'))
 
@@ -216,8 +296,7 @@ class HrBiometricLog(models.Model):
         logs = self.sudo().search(domain)
         attendances = logs.attendance_id.filtered(lambda a: a.in_mode == 'biometric')
         logs |= self.sudo().search([('attendance_id', 'in', attendances.ids)])
-        logs.write({'state': 'new', 'punch': False, 'attendance_id': False, 'message': False})
-        attendances.unlink()
+        logs._reset(attendances)
         logs._process()
         return logs
 
