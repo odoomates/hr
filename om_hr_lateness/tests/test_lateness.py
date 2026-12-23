@@ -88,8 +88,8 @@ class TestLateness(TransactionCase):
     def test_night_shift(self):
         night = self.env['resource.calendar'].create({
             'name': 'Nights', 'attendance_ids': [
-                Command.create({'dayofweek': '0', 'hour_from': 22, 'hour_to': 24}),
-                Command.create({'dayofweek': '1', 'hour_from': 0, 'hour_to': 6})]})
+                Command.create({'dayofweek': str(day), 'hour_from': 22, 'hour_to': 24}) for day in range(5)] + [
+                Command.create({'dayofweek': str(day), 'hour_from': 0, 'hour_to': 6}) for day in range(1, 6)]})
         self.employee.version_id.resource_calendar_id = night
         self.employee.resource_calendar_id = night
         self.env['hr.attendance'].create({'employee_id': self.employee.id, 'check_in': datetime(2026, 9, 7, 22, 0),
@@ -97,6 +97,9 @@ class TestLateness(TransactionCase):
         early = self.lateness()
         self.assertEqual((early.kind, early.minutes, early.scheduled_at),
                          ('early_out', 60, datetime(2026, 9, 8, 6, 0)), 'the night ends the next morning')
+        self.env['hr.attendance'].create({'employee_id': self.employee.id, 'check_in': datetime(2026, 9, 8, 22, 0),
+                                          'check_out': datetime(2026, 9, 9, 6, 0)})
+        self.assertEqual(self.lateness(), early, 'the next night, on time, starts in the evening')
 
     def test_matrix_and_excuse(self):
         for index, day in enumerate((7, 8, 9, 10)):

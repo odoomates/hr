@@ -27,6 +27,9 @@
     <menuitem id="menu_biometric_device" name="Biometric Devices"
               parent="hr_attendance.menu_hr_attendance_configuration" action="hr_biometric_device_action"
               sequence="30" groups="hr_attendance.group_hr_attendance_manager"/>
+    <menuitem id="menu_biometric_unknown_device" name="Biometric Devices to Add"
+              parent="hr_attendance.menu_hr_attendance_configuration" action="hr_biometric_unknown_device_action"
+              sequence="30" groups="hr_attendance.group_hr_attendance_manager"/>
     <menuitem id="menu_biometric_template" name="Biometric Templates"
               parent="hr_attendance.menu_hr_attendance_configuration" action="hr_biometric_template_action"
               sequence="31" groups="hr_attendance.group_hr_attendance_manager"/>
