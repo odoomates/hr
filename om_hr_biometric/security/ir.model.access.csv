@@ -18,3 +18,4 @@ access_copy_user,hr.biometric.copy,model_hr_biometric_copy,hr_attendance.group_h
 access_enroll_user,hr.biometric.enroll,model_hr_biometric_enroll,hr_attendance.group_hr_attendance_user,1,1,1,1
 access_status_wizard_user,hr.biometric.status.wizard,model_hr_biometric_status_wizard,hr_attendance.group_hr_attendance_user,1,1,1,1
 access_day_user,hr.biometric.day,model_hr_biometric_day,hr_attendance.group_hr_attendance_user,1,1,1,1
+access_unknown_device_manager,hr.biometric.unknown.device.manager,model_hr_biometric_unknown_device,hr_attendance.group_hr_attendance_manager,1,1,0,1
