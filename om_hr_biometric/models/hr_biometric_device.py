@@ -16,6 +16,8 @@ MODES = [
     ('status_code', 'Status Codes'),
     ('in_only', 'Check-In Only'),
     ('out_only', 'Check-Out Only'),
+    ('first_last', 'First In / Last Out'),
+    ('schedule', 'Working Schedule'),
 ]
 DEFAULT_STATUS_CODES = [
     ('0', 'check_in'), ('1', 'check_out'), ('2', 'break_out'), ('3', 'break_in'), ('4', 'overtime_in'),
@@ -58,7 +60,11 @@ class HrBiometricDevice(models.Model):
         help='Alternate: a punch checks in, the next one checks out.\n'
              'Status Codes: the status the employee selects on the device (check in, check out, break...); a '
              'punch without a known status alternates.\n'
-             'Check-In Only / Check-Out Only: for separate entry and exit devices.')
+             'Check-In Only / Check-Out Only: for separate entry and exit devices.\n'
+             'First In / Last Out: the first punch checks in, the last one within the maximum shift checks out; '
+             'those between, such as a lunch, do not count.\n'
+             'Working Schedule: the first and the last punch of each shift of the working schedule of the '
+             'employee, nights included; without a schedule, as First In / Last Out.')
     duplicate_window = fields.Integer(string='Repeated Punches (Minutes)', default=1,
                                       help='A punch of the same employee within this many minutes of the previous '
                                            'one is ignored.')
@@ -160,7 +166,14 @@ class HrBiometricDevice(models.Model):
         for device in devices.filtered(lambda d: not d.status_code_ids):
             device.status_code_ids = [fields.Command.create({'code': code, 'action': action})
                                       for code, action in DEFAULT_STATUS_CODES]
+        self.env['hr.biometric.unknown.device']._forget(devices)
         return devices
+
+    def write(self, vals):
+        result = super().write(vals)
+        if vals.get('serial_number'):
+            self.env['hr.biometric.unknown.device']._forget(self)
+        return result
 
     # Time
 
@@ -179,9 +192,11 @@ class HrBiometricDevice(models.Model):
     # Punches
 
     def _punch_direction(self, status):
-        """ :return: 'in', 'out', 'toggle' (in if no attendance is open, else out) or 'ignore', for a punch of
-            this device with `status`. Hook for other modes. """
+        """ :return: 'in', 'out', 'toggle' (in if no attendance is open, else out), 'span' (in for the first punch of
+            a shift, else out) or 'ignore', for a punch of this device with `status`. Hook for other modes. """
         self.ensure_one()
+        if self.attendance_mode in ('first_last', 'schedule'):
+            return 'span'
         if self.attendance_mode == 'in_only':
             return 'in'
         if self.attendance_mode == 'out_only':

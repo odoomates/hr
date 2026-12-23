@@ -23,6 +23,8 @@ class BiometricAdms(http.Controller):
         if serial_number:
             device = device.search([('serial_number', '=', serial_number), ('protocol', '=', 'adms')], limit=1)
         address = request.httprequest.remote_addr
+        if serial_number and not device:
+            request.env['hr.biometric.unknown.device']._record(serial_number, address)
         if not device or not device._accepts_ip(address):
             _logger.info('Biometric device %r refused from %s', serial_number, address)
             return None
