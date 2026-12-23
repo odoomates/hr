@@ -22,6 +22,9 @@ LETTERS = {'on_time': '✓', 'late': 'L', 'early': 'E', 'late_early': 'LE', 'mis
            'not_started': '', 'absent': 'A', 'leave': 'T', 'day_off_worked': 'X'}
 SHEET_DAYS = 31
 
+# a check-in this long before a shift starting at midnight is for that shift
+EARLY_ARRIVAL = timedelta(hours=2)
+
 
 class HrBiometricStatusWizard(models.TransientModel):
     """ The day of each employee: on time, late, left early, missing check-out, absent, on time off or working on a day
@@ -68,23 +71,27 @@ class HrBiometricStatusWizard(models.TransientModel):
         tz = pytz.timezone(employee.tz or calendar.tz or 'UTC')
         start = tz.localize(datetime.combine(self.date_from, time.min))
         end = tz.localize(datetime.combine(self.date_to, time.max))
+        # a day more on each side, for the nights
+        start -= timedelta(days=1)
+        end += timedelta(days=1)
         resources = employee.resource_id
         resource = employee.resource_id.id
+        shifts = employee._biometric_planned_shifts(start, end)
+        planned = {day for day, _start, _stop in shifts}
         work = {}
         for interval_start, interval_stop, _meta in calendar._work_intervals_batch(
                 start, end, resources=resources, tz=tz)[resource]:
-            day = interval_start.astimezone(tz).date()
+            day = self._day_of(interval_start, shifts, tz)
             first, last, hours = work.get(day, (interval_start, interval_stop, 0.0))
             work[day] = (min(first, interval_start), max(last, interval_stop),
                          hours + (interval_stop - interval_start).total_seconds() / 3600)
-        planned = {interval_start.astimezone(tz).date() for interval_start, _stop, _meta in
-                   calendar._attendance_intervals_batch(start, end, resources=resources, tz=tz)[resource]}
         attendances = {}
-        for attendance in self.env['hr.attendance'].search([
+        for attendance in self.env['hr.attendance'].search(self.env['hr.attendance']._biometric_domain() + [
                 ('employee_id', '=', employee.id),
                 ('check_in', '>=', start.astimezone(pytz.utc).replace(tzinfo=None)),
                 ('check_in', '<=', end.astimezone(pytz.utc).replace(tzinfo=None))], order='check_in'):
-            attendances.setdefault(pytz.utc.localize(attendance.check_in).astimezone(tz).date(), []).append(attendance)
+            day = self._day_of(pytz.utc.localize(attendance.check_in), shifts, tz)
+            attendances.setdefault(day, []).append(attendance)
         now = pytz.utc.localize(fields.Datetime.now()).astimezone(tz)
         tolerance = timedelta(minutes=self.tolerance)
         days = {}
@@ -95,6 +102,17 @@ class HrBiometricStatusWizard(models.TransientModel):
                 days[day] = vals
             day += timedelta(days=1)
         return days
+
+    @staticmethod
+    def _day_of(moment, shifts, tz):
+        """ :return: the day `moment` counts for: the one of the shift it is in, or of the shift starting at midnight
+            just after it, else its own """
+        for day, start, stop in shifts:
+            if start <= moment < stop or (start.astimezone(tz).time() == time.min
+                                          and start - EARLY_ARRIVAL <= moment < start
+                                          and not any(s <= moment < e for _day, s, e in shifts)):
+                return day
+        return moment.astimezone(tz).date()
 
     @staticmethod
     def _day_vals(day, work, planned, attendances, now, tolerance, tz):
@@ -118,6 +136,10 @@ class HrBiometricStatusWizard(models.TransientModel):
         expected_start, expected_end, hours = work
         vals.update(expected_start=expected_start.astimezone(pytz.utc).replace(tzinfo=None),
                     expected_end=expected_end.astimezone(pytz.utc).replace(tzinfo=None), expected_hours=hours)
+        if not attendances and (expected_start + timedelta(minutes=1)).astimezone(tz).date() > day:
+            # the evening of the night is off (time off may end a second before midnight)
+            vals['status'] = 'leave'
+            return vals
         if not attendances:
             vals['status'] = 'not_started' if day == now.date() and now < expected_start + tolerance else 'absent'
             return vals
@@ -125,7 +147,7 @@ class HrBiometricStatusWizard(models.TransientModel):
         if late:
             vals['late_minutes'] = (first_in - expected_start).total_seconds() / 60
         if any(not a.check_out for a in attendances):
-            vals['status'] = 'working' if day == now.date() else 'missing_out'
+            vals['status'] = 'working' if day == now.date() or now < expected_end else 'missing_out'
             return vals
         last_out = pytz.utc.localize(vals['last_out']).astimezone(tz)
         early = last_out < expected_end - tolerance
@@ -168,8 +190,11 @@ class HrBiometricStatusWizard(models.TransientModel):
     def action_today(self):
         """ The board of today: who is at work, late, not arrived yet or absent. """
         today = fields.Date.context_today(self)
-        wizard = self.create({'date_from': today, 'date_to': today})
-        wizard._compute_lines()
+        wizard = self.create({'date_from': today - timedelta(days=1), 'date_to': today})
+        # of yesterday, only the nights not over yet
+        now = fields.Datetime.now()
+        wizard._compute_lines().filtered(
+            lambda line: line.date < today and (not line.expected_end or line.expected_end <= now)).unlink()
         return {
             'type': 'ir.actions.act_window',
             'name': self.env._('Today'),
