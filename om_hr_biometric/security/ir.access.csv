@@ -2,6 +2,7 @@ id,name,model_id,group_id/id,operation,domain
 access_device_user,hr.biometric.device.user,hr.biometric.device,hr_attendance.group_hr_attendance_user,r,
 access_device_manager,hr.biometric.device.manager,hr.biometric.device,hr_attendance.group_hr_attendance_manager,crud,
 device_company_rule,Biometric devices: multi-company,hr.biometric.device,,crud,"[('company_id', 'in', company_ids)]"
+access_unknown_device_manager,hr.biometric.unknown.device.manager,hr.biometric.unknown.device,hr_attendance.group_hr_attendance_manager,rud,
 access_status_code_user,hr.biometric.status.code.user,hr.biometric.status.code,hr_attendance.group_hr_attendance_user,r,
 access_status_code_manager,hr.biometric.status.code.manager,hr.biometric.status.code,hr_attendance.group_hr_attendance_manager,crud,
 status_code_company_rule,Biometric status codes: multi-company,hr.biometric.status.code,,crud,"[('device_id.company_id', 'in', company_ids)]"

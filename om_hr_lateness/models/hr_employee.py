@@ -3,6 +3,9 @@ from zoneinfo import ZoneInfo
 
 from odoo import api, fields, models
 
+# a check-in this long before a shift starting at midnight is for that shift
+EARLY_ARRIVAL = timedelta(hours=2)
+
 
 class ResCompany(models.Model):
     _inherit = 'res.company'
@@ -35,21 +38,41 @@ class HrEmployee(models.Model):
             self.env['hr.lateness.policy'].sudo().search(
                 [('company_id', 'in', [employee.company_id.id, False])], order='company_id, id', limit=1)
 
-    def _schedule_of_day(self, day, intervals, tz):
+    @staticmethod
+    def _night_ends(intervals, tz):
+        """ :return: {start of the morning of a night shift: its end}: the calendar cuts the night at midnight """
+        ends = {}
+        previous_start = previous_stop = None
+        for start, stop, _meta in sorted(intervals, key=lambda interval: interval[0]):
+            local = start.astimezone(tz)
+            # the calendar ends a day at 23:59:59.999999
+            if (previous_stop and local.time() == time.min and start - previous_stop <= timedelta(seconds=1)
+                    and previous_start.astimezone(tz).time() != time.min):
+                ends[start] = stop
+            previous_start, previous_stop = start, stop
+        return ends
+
+    @staticmethod
+    def _day_of(moment, nights, tz):
+        """ :return: the day `moment` counts for: the evening before, in the morning of a night shift """
+        day = moment.astimezone(tz).date()
+        if any(start <= moment < stop for start, stop in nights.items()):
+            return day - timedelta(days=1)
+        return day
+
+    @staticmethod
+    def _is_before_midnight_shift(moment, intervals, nights, tz):
+        """ :return: whether `moment` is an early arrival for a shift starting at midnight """
+        return any(
+            start.astimezone(tz).time() == time.min and start not in nights and start - EARLY_ARRIVAL <= moment < start
+            for start, _stop, _meta in intervals
+        ) and not any(start <= moment < stop for start, stop, _meta in intervals)
+
+    def _schedule_of_day(self, day, intervals, tz, nights):
         """ :return: the start and the end of the work of `day`, the end running past midnight for a night shift;
             None on a day off, on time off or on a public holiday """
-        day_start = datetime.combine(day, time.min, tz)
-        next_day = day_start + timedelta(days=1)
-        blocks = sorted((start, stop) for start, stop, _meta in intervals if day_start <= start < next_day)
-        if not blocks:
-            return None
-        start, stop = blocks[0][0], blocks[-1][1]
-        for later_start, later_stop in sorted((s, e) for s, e, _meta in intervals if s >= next_day):
-            # the calendar ends a day at 23:59:59.999999
-            if later_start - stop > timedelta(seconds=1):
-                break
-            stop = later_stop
-        return start, stop
+        blocks = sorted((start, stop) for start, stop, _meta in intervals if self._day_of(start, nights, tz) == day)
+        return (blocks[0][0], blocks[-1][1]) if blocks else None
 
     def _compute_lateness(self, date_from, date_to):
         """ Record the late arrivals and the early departures of the employees between the two days. """
@@ -95,33 +118,47 @@ class HrEmployee(models.Model):
         """ :return: {(day, kind): values} of the latenesses beyond the grace minutes of the policy """
         self.ensure_one()
         tz = ZoneInfo(self._get_tz(date=date_from))
-        intervals = self._expected_intervals(
-            datetime.combine(date_from, time.min, tz), datetime.combine(date_to + timedelta(days=2), time.min, tz))
-        attendances = self.env['hr.attendance'].sudo().search([
-            ('employee_id', '=', self.id), ('date', '>=', date_from), ('date', '<=', date_to),
-            ('source_attendance_id', '=', False)])
+        # a day more on each side, for the nights
+        start = datetime.combine(date_from - timedelta(days=1), time.min, tz)
+        end = datetime.combine(date_to + timedelta(days=2), time.min, tz)
+        intervals = self._expected_intervals(start, end)
+        # the evening may be off while the morning is not: the nights are those of the schedule
+        planned = self.resource_calendar_id._attendance_intervals_batch(
+            start, end, resources_per_tz=self._get_resources_per_tz(start))[self.resource_id.id]
+        nights = self._night_ends(intervals, tz) | self._night_ends(planned, tz)
+        by_day = {}
+        for attendance in self.env['hr.attendance'].sudo().search([
+                ('employee_id', '=', self.id), ('date', '>=', date_from - timedelta(days=1)),
+                ('date', '<=', date_to + timedelta(days=1)),
+                ('source_attendance_id', '=', False), ('in_mode', '!=', 'technical'),
+                '|', ('time_rule_id', '=', False), ('source_stale', '=', False)], order='check_in'):
+            check_in = attendance.check_in.replace(tzinfo=UTC)
+            day = self._day_of(check_in, nights, tz)
+            if self._is_before_midnight_shift(check_in, intervals, nights, tz):
+                day += timedelta(days=1)
+            if date_from <= day <= date_to:
+                by_day.setdefault(day, []).append(attendance)
         found = {}
-        for day in sorted(set(attendances.mapped('date'))):
-            schedule = self._schedule_of_day(day, intervals, tz)
+        for day, of_day in sorted(by_day.items()):
+            schedule = self._schedule_of_day(day, intervals, tz, nights)
             if not schedule:
                 continue
             scheduled_in, scheduled_out = schedule
-            of_day = attendances.filtered(lambda attendance: attendance.date == day)
-            first = of_day.sorted('check_in')[0]
+            first = of_day[0]
             check_in = first.check_in.replace(tzinfo=UTC)
             late = int((check_in - scheduled_in).total_seconds() // 60)
             if late > policy.grace_in:
                 found[(day, 'late_in')] = {
                     'scheduled_at': scheduled_in.astimezone(UTC).replace(tzinfo=None),
                     'actual_at': first.check_in, 'minutes': late, 'attendance_id': first.id}
-            if policy.early_out and all(of_day.mapped('check_out')):
-                last = of_day.sorted('check_out')[-1]
-                check_out = last.check_out.replace(tzinfo=UTC)
-                early = int((scheduled_out - check_out).total_seconds() // 60)
+            if policy.early_out and all(attendance.check_out for attendance in of_day):
+                last = max(of_day, key=lambda attendance: attendance._lateness_check_out())
+                left_at = last._lateness_check_out()
+                early = int((scheduled_out - left_at.replace(tzinfo=UTC)).total_seconds() // 60)
                 if early > policy.grace_out:
                     found[(day, 'early_out')] = {
                         'scheduled_at': scheduled_out.astimezone(UTC).replace(tzinfo=None),
-                        'actual_at': last.check_out, 'minutes': early, 'attendance_id': last.id}
+                        'actual_at': left_at, 'minutes': early, 'attendance_id': last.id}
         return found
 
     @api.model

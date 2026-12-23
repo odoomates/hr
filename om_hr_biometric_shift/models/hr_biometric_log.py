@@ -20,6 +20,14 @@ class HrBiometricLog(models.Model):
                                                  abs(self.timestamp - shift.end_datetime)),
                    default=shifts)
 
+    def _shift_at(self, moment):
+        """ The published shifts of the employee come before the working schedule. """
+        shifts = self.env['om.planning.slot'].sudo().search([
+            ('resource_ids', 'in', self.employee_id.resource_id.ids), ('state', '=', 'published'),
+            ('start_datetime', '<=', moment + MARGIN), ('end_datetime', '>=', moment - MARGIN)])
+        return self._nearest_shift(moment, [(shift.start_datetime, shift.end_datetime) for shift in shifts]) \
+            or super()._shift_at(moment)
+
     def _near_start(self, shift):
         return abs(self.timestamp - shift.start_datetime) <= abs(self.timestamp - shift.end_datetime)
 

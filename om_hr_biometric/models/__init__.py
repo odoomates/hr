@@ -1,6 +1,7 @@
 from . import res_company
 from . import res_config_settings
 from . import hr_biometric_device
+from . import hr_biometric_unknown_device
 from . import hr_biometric_status_code
 from . import hr_biometric_device_user
 from . import hr_biometric_template
