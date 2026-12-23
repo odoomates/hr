@@ -14,6 +14,7 @@
         'security/om_hr_biometric_security.xml',
         'data/om_hr_biometric_data.xml',
         'views/hr_biometric_device_views.xml',
+        'views/hr_biometric_unknown_device_views.xml',
         'views/hr_biometric_log_views.xml',
         'views/hr_biometric_daily_views.xml',
         'views/hr_biometric_status_views.xml',
