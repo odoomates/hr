@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_biometric_unknown_device_view_list" model="ir.ui.view">
+        <field name="name">hr.biometric.unknown.device.list</field>
+        <field name="model">hr.biometric.unknown.device</field>
+        <field name="arch" type="xml">
+            <tree create="false" edit="false">
+                <field name="serial_number"/>
+                <field name="ip_address"/>
+                <field name="first_contact"/>
+                <field name="last_contact"/>
+                <field name="active" column_invisible="True"/>
+                <button name="action_add" type="object" string="Add Device" class="btn-primary"/>
+                <button name="action_ignore" type="object" string="Ignore" class="btn-secondary"
+                        invisible="not active"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="hr_biometric_unknown_device_view_search" model="ir.ui.view">
+        <field name="name">hr.biometric.unknown.device.search</field>
+        <field name="model">hr.biometric.unknown.device</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="serial_number"/>
+                <field name="ip_address"/>
+                <filter string="Ignored" name="inactive" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="hr_biometric_unknown_device_action" model="ir.actions.act_window">
+        <field name="name">Devices to Add</field>
+        <field name="res_model">hr.biometric.unknown.device</field>
+        <field name="view_mode">tree</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No unknown device</p>
+            <p>A device that calls this Odoo with ADMS and is not set up shows here. Compare its serial number with
+                the one on the device before you add it: until then, its punches are refused.</p>
+        </field>
+    </record>
+</odoo>
