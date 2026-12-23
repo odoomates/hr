@@ -20,15 +20,24 @@ Features
 * **Modes** per device: *Alternate* (a punch checks in, the next one checks
   out), *Status Codes* (the status selected on the device: check in, check out,
   break, overtime; a punch without a known status alternates), *Check-In Only*
-  and *Check-Out Only* for separate entry and exit devices.
+  and *Check-Out Only* for separate entry and exit devices, *First In / Last
+  Out* (the punches between do not count) and *Working Schedule* (the first and
+  the last punch of each shift of the employee, nights included).
 * Repeated punches within a minute are ignored. A forgotten check-out never
   blocks the employee: past the maximum shift, the open attendance is closed at
   its check-in and flagged *To Review*, and the punch starts a new attendance.
+* Punches received late (a device that was offline) are put back in their place:
+  up to 7 days, the attendances made since are made again. Those somebody
+  corrected or entered by hand are never touched: the late punch
+  stays in error, for *Process Again*.
 * Punches of an unknown user wait, and are processed as soon as the user is
   linked to an employee. No employee is ever created by a device.
 * **Device users**: the devices send their users, linked to the employees by
   their *Biometric ID*. Employees are sent to the devices from Odoo, or removed
   from them. One employee can be on several devices.
+* **Devices to add**: a device that calls Odoo and is not set up is listed with
+  its serial number and address; add it in one click, or ignore it. Its punches
+  are refused until then.
 * Download the punches of a period again, restart a device, set its clock, read
   its information.
 * **Fingerprints**: start the enrollment of a finger from Odoo; copy a user to
@@ -43,7 +52,8 @@ Features
 * **Attendance Status**: each day of each employee against the working
   schedule, the time off and the public holidays: on time, late, left early,
   late and left early, missing check-out, absent, on time off, worked on a day
-  off, with a tolerance in minutes. In list, pivot and graph; *Absences* shows
+  off, with a tolerance in minutes. A night counts for the day it starts.
+  In list, pivot and graph; *Absences* shows
   the absent days only.
 * **Monthly Attendance Sheet** in PDF (A4 landscape): one line per employee,
   one letter per day, with the days worked, absences, late arrivals and hours.
@@ -83,7 +93,8 @@ A device with ADMS
 ------------------
 
 #. Attendances > Biometric > Configuration > Devices: create the device with its
-   serial number (on the device, Menu > System Info > Device Info), its
+   serial number (on the device, Menu > System Info > Device Info), or connect it
+   first and pick it in *Devices to Add*; then its
    timezone and its mode (*Alternate* when the employees choose no status).
 #. On the device, Menu > Communication > Cloud Server Setting: the domain name
    of Odoo as server address (or its IP address on the local network), port
