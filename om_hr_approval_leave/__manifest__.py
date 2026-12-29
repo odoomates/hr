@@ -1,6 +1,6 @@
 {
     'name': 'HR Approvals: Time Off',
-    'version': '20.0.1.0.8',
+    'version': '20.0.1.0.9',
     'category': 'Human Resources/Payroll',
     'summary': 'An approver on validated time off is replaced by their substitute, else their manager',
     'author': 'Odoo Mates',

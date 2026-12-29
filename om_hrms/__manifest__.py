@@ -1,6 +1,6 @@
 {
     'name': 'Odoo Mates HRMS - Odoo HRMS',
-    'version': '20.0.1.1.15',
+    'version': '20.0.1.1.16',
     'category': 'Human Resources/Payroll',
     'summary': 'HRMS for Odoo 20 Community: Payroll, Loans, Exit, Gratuity, Appraisals, '
                'Approvals, Certificates',

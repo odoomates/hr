@@ -1,6 +1,6 @@
 {
     'name': 'Payroll WPS Files',
-    'version': '20.0.1.0.5',
+    'version': '20.0.1.0.6',
     'category': 'Human Resources/Payroll',
     'summary': 'Wage Protection System salary files from the payslips: Qatar SIF and UAE SIF, checked before '
                'they go to the bank',
