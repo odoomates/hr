@@ -70,7 +70,6 @@ from the payslips, install by themselves once both sides are there.
 | `om_hr_document` | Documents with expiry dates and reminders: passports, visas, permits, IDs; on Documents (`om_document`, in [odooapps](https://github.com/odoomates/odooapps)) |
 | `om_hr_certificate` | Certificates and letters from templates: salary, employment, experience, NOC, with an optional verification QR code; on Print Templates (`om_print_template`, in [odooapps](https://github.com/odoomates/odooapps)) |
 | `om_hr_recruitment_offer` | Job offers approved, signed by the company and the candidate, turned into the contract (installs Recruitment) |
-| `om_hr_preboarding` and `om_hr_preboarding_*` | New hires get ready before day one: details reviewed by HR, bank account, documents, policies, buddy |
 | `om_hr_sign` | Contracts signed by the employee and the manager; policies read and agreed, or signed, version after version; on Sign (`om_sign`, `om_sign_print_template`, in [odooapps](https://github.com/odoomates/odooapps)) |
 | `om_hr_approval` | HR approvers (manager, department, coach, HR) in the approval flows, and HR requests; on Approvals (`om_approval`, in [odooapps](https://github.com/odoomates/odooapps)) |
 
@@ -79,7 +78,6 @@ from the payslips, install by themselves once both sides are there.
 | Module | What it does |
 |---|---|
 | `om_hr_base` | My HR for the employees: their payslips, loans, documents, shifts, requests and the celebrations of the month |
-| `om_hr_portal` and `om_hr_portal_*` | The same on the website portal, for employees without a backend user |
 | `om_spreadsheet_hr*` | Workforce, Payroll, Time Off and Attendance, Talent, Compliance and Biometric Attendance dashboards |
 
 ## Installation

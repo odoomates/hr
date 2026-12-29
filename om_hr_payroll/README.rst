@@ -106,7 +106,7 @@ Features
   payroll year, salary rule by salary rule and month by month, from the
   confirmed payslips, refunds taken back. The payroll year is the fiscal year of
   the company. Employees download their own statement of last year from My HR >
-  My Payslips, and of every year from the portal with HR Portal: Payslips.
+  My Payslips.
 * Generate the payslips of a batch for the employees you select, or for a
   whole department and its sub-departments, the employees under contract in
   the period of the batch; then confirm the whole batch in one step. Employees
@@ -313,8 +313,8 @@ Related modules, installed on their own when their dependencies are:
   Payroll, Shift Allowances in Payroll and HR Assets in Payroll: the
   installments, the final settlement, the overtime, the lateness penalties, the
   shift allowances and the asset charges taken by the payslips.
-* Payslips in Documents, HR Portal: Payslips and Payroll Dashboard: the
-  payslips filed, read by the employees on the website portal, and in charts.
+* Payslips in Documents and Payroll Dashboard: the payslips filed, and in
+  charts.
 
 Payroll Adjustments, installed by hand, adds bonuses, commissions, fines and
 deductions, once, monthly or until a total; Payroll WPS Files the Wage

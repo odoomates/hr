@@ -44,8 +44,6 @@ Dependencies
 ============
 
 * ``om_hr_base``, ``mail``.
-* With ``om_hr_portal``, *HR Portal: Announcements* installs by itself and brings the announcements to the
-  website portal.
 
 Support
 =======
