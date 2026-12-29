@@ -1,6 +1,6 @@
 {
     'name': 'HR Exit',
-    'version': '20.0.1.0.7',
+    'version': '20.0.1.0.8',
     'category': 'Human Resources/Payroll',
     'summary': 'Employee resignation and termination: approval, notice period, clearance checklist, exit interview',
     'author': 'Odoo Mates',
