@@ -25,9 +25,7 @@ Features
 * HR also prints any certificate from the Print menu of an employee; a
   Certificates smart button on the employee lists what was issued.
 * Employees > Certificates: To Approve, All Requests and Issued Certificates.
-* A template can carry a verification QR code, and can file each certificate
-  as a document of the employee, e.g. an NOC valid for 30 days, when Document
-  Expiry is installed.
+* A template can carry a verification QR code.
 * Employees see their own requests and certificates only; HR managers cancel
   an issued certificate.
 

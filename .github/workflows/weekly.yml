@@ -18,9 +18,7 @@ jobs:
       extra-addons-repo: odoomates/odooapps
       extra-addons: |
         om_approval
-        om_document
         om_file_layout
         om_print_template
-        om_print_template_document
       exclude: om_hrms
       upgrade-modules: om_hrms,om_hr_payroll_account

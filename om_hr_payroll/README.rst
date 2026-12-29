@@ -312,8 +312,7 @@ Related modules, installed on their own when their dependencies are:
 * HR Loans in Payroll, HR Exit in Payroll, Overtime in Payroll, HR Lateness
   Payroll and HR Assets in Payroll: the installments, the final settlement, the
   overtime, the lateness penalties and the asset charges taken by the payslips.
-* Payslips in Documents and Payroll Dashboard: the payslips filed, and in
-  charts.
+* Payroll Dashboard: the payslips in charts.
 
 Payroll Adjustments, installed by hand, adds bonuses, commissions, fines and
 deductions, once, monthly or until a total; Payroll WPS Files the Wage

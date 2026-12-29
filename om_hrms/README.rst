@@ -59,21 +59,9 @@ What it installs:
   a scheme of days of pay per year of service and reasons of leaving.
 * ``om_hr_exit_payroll`` HR Exit in Payroll: the final settlement payslip,
   with the unused time off paid out, the gratuity and the loans still due.
-* ``om_document`` Documents, from the Odoo Mates apps: folders with access
-  rights, tags, versions and share links, and documents with an expiry date
-  kept on any record, reminded before they expire and renewed.
-* ``om_hr_document`` HR Documents: the passports, visas, permits and IDs of
-  the employees, on a Documents tab where files are dropped on cards.
-* ``om_hr_payroll_document`` Payslips in Documents: the PDF of each confirmed
-  payslip kept in a Payslips folder of Documents that only payroll opens.
-* ``om_hr_document_print`` HR Documents: Prints: the PDF of each print about an
-  employee, e.g. a certificate or an asset handover form, kept in their folder.
 * ``om_print_template`` Print Templates, from the Odoo Mates apps: certificates
   and letters written in the editor and printed from the Print menu of any
   record, numbered, kept as printed, with an optional verification QR code.
-* ``om_print_template_document`` Print Templates: Documents, from the Odoo
-  Mates apps: files a print as an expiring document of the record, e.g. an NOC
-  valid for 30 days.
 * ``om_hr_certificate`` HR Certificates: salary, employment and experience
   certificates and NOC, requested by the employees and approved.
 * ``om_hr_appraisal`` HR Appraisals: self assessment, manager review and
@@ -123,13 +111,12 @@ What it installs:
   announcements, read in My HR and from the megaphone of the top bar, and
   acknowledged when asked.
 * ``om_spreadsheet_hr`` HR Dashboards, ``om_spreadsheet_hr_payroll`` Payroll
-  Dashboard, ``om_spreadsheet_hr_time`` Time Off and Attendance Dashboard and
-  ``om_spreadsheet_hr_talent`` Talent and Compliance Dashboard: the Workforce,
-  Payroll, Time Off and Attendance, and Talent and Compliance dashboards of the
+  Dashboard and ``om_spreadsheet_hr_time`` Time Off and Attendance Dashboard:
+  the Workforce, Payroll, and Time Off and Attendance dashboards of the
   Dashboards app, with the OM.HR spreadsheet formulas.
 
 Every employee with a user, the light users of Odoo 20 included, has the My HR
-app: their payslips, requests, loans, certificates, documents, assets,
+app: their payslips, requests, loans, certificates, assets,
 appraisals, goals and exit.
 
 With Accounting
@@ -165,9 +152,8 @@ Dependencies
 * Odoo 20.0 Community Edition.
 * No external Python library and no paid Odoo Enterprise module.
 * The Odoo Mates apps (https://github.com/odoomates/odooapps), branch 20.0, in
-  the addons path: Approvals (``om_approval``), Documents
-  (``om_document``), File Layouts (``om_file_layout``) and Print Templates
-  (``om_print_template``, ``om_print_template_document``).
+  the addons path: Approvals (``om_approval``), File Layouts
+  (``om_file_layout``) and Print Templates (``om_print_template``).
 * The Odoo Mates HR modules listed above, and through them the Community apps
   Employees, Time Off, Attendances, Maintenance, Work Entries,
   Dashboards and Automation Rules.
