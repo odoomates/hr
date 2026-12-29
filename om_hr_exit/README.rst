@@ -69,8 +69,6 @@ Related modules, installed on their own when their dependencies are:
 
 * HR Exit in Payroll: the final settlement payslip of the exit.
 * HR Assets in Exits: the exit is cleared once the employee's assets are back.
-* HR Portal: Resignation: employees resign and follow their exit on the
-  website portal.
 
 HR Gratuity, installed by hand, adds the end of service gratuity to the exit.
 

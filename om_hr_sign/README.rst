@@ -48,7 +48,7 @@ Configuration
 Usage
 =====
 
-* The employees get an email and answer in My HR > My Policies (or on the portal with HR Portal: Policies).
+* The employees get an email and answer in My HR > My Policies.
 * HR follows the answers in Employees > Policies > Policy Answers.
 
 Dependencies

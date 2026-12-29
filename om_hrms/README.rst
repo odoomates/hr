@@ -87,10 +87,6 @@ What it installs:
 * ``om_hr_recruitment_offer`` HR Job Offers: offers made from the applicant,
   approved, signed by the company and the candidate, and turned into the
   contract of the new employee (installs Recruitment).
-* ``om_hr_preboarding`` HR Pre-boarding: new hires get ready before their first
-  day on the website, their details reviewed by HR, with the bridges for
-  documents to upload (``om_hr_preboarding_document``), policies and signatures
-  (``om_hr_preboarding_sign``) and accepted job offers (``om_hr_preboarding_offer``).
 * ``om_hr_certificate`` HR Certificates: salary, employment and experience
   certificates and NOC, requested by the employees and approved.
 * ``om_hr_appraisal`` HR Appraisals: self assessment, manager review and
@@ -151,22 +147,6 @@ What it installs:
 * ``om_hr_announcement`` HR Announcements: company, department and job position
   announcements, read in My HR and from the megaphone of the top bar, and
   acknowledged when asked.
-* ``om_hr_portal`` HR Portal: employee self-service on the website, for the
-  employees without a user of the backend, with the pages of:
-
-  * payslips (``om_hr_portal_payslip``);
-  * time off (``om_hr_portal_leave``);
-  * loans (``om_hr_portal_loan``);
-  * certificates (``om_hr_portal_certificate``);
-  * documents (``om_hr_portal_document``);
-  * assets (``om_hr_portal_asset``);
-  * appraisals (``om_hr_portal_appraisal``);
-  * resignation (``om_hr_portal_exit``);
-  * pay adjustments (``om_hr_portal_adjustment``);
-  * shifts (``om_hr_portal_shift``);
-  * announcements (``om_hr_portal_announcement``);
-  * policies (``om_hr_portal_sign``).
-
 * ``om_spreadsheet_hr`` HR Dashboards, ``om_spreadsheet_hr_payroll`` Payroll
   Dashboard, ``om_spreadsheet_hr_time`` Time Off and Attendance Dashboard and
   ``om_spreadsheet_hr_talent`` Talent and Compliance Dashboard: the Workforce,

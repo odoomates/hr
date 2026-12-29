@@ -66,8 +66,6 @@ Related modules, installed on their own when their dependencies are:
 * HR Loans in Payroll: the installments are deducted from the payslips.
 * HR Loans in Accounting: the loans are paid out and repaid as payments on a
   loan account.
-* HR Portal: Loans: employees ask for loans and follow them on the website
-  portal.
 
 Dependencies
 ============

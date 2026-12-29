@@ -11,8 +11,7 @@ class OmPlanningRequest(models.Model):
 
     state = fields.Selection(selection_add=[('draft', 'Draft'), ('to_accept', 'To Accept'), ('pending',)],
                              ondelete={'draft': 'set default', 'to_accept': 'set default'},
-                             help='To Accept: the colleague of a swap accepts it, from the backend or the portal, '
-                                  'before the approval.')
+                             help='To Accept: the colleague of a swap accepts it, before the approval.')
     # who approves comes from the approval flow
     can_approve = fields.Boolean(compute='_compute_approval_request')
     target_slot_id = fields.Many2one(

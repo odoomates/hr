@@ -37,7 +37,7 @@ Features
   adjustment to many employees at once, e.g. a bonus for a department; the
   standard import works too.
 * Employees see their running and done adjustments in **My HR > My
-  Adjustments**, and on the website portal with *HR Portal: Pay Adjustments*.
+  Adjustments**.
 * Uninstalling the module removes the salary rules of the types; a rule already
   on payslips is archived to keep their history.
 
