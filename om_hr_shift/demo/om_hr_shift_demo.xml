@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- two rostered developers: this week published, next week in draft; an open shift to claim, a swap asked -->
+    <function model="om.planning.slot" name="_shift_demo"/>
+
+</odoo>

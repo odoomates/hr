@@ -1,0 +1,9 @@
+id,name,model_id,group_id/id,operation,domain
+access_template_user,om.planning.template.shift.user,om.planning.template,base.group_user,r,
+access_role_user,om.planning.role.shift.user,om.planning.role,base.group_user,r,
+access_recurrence_user,om.planning.recurrence.shift.user,om.planning.recurrence,base.group_user,r,
+access_slot_own,om.planning.slot.shift.own,om.planning.slot,base.group_user,r,"[('state', '=', 'published'), '|', ('resource_ids', '=', False), ('resource_ids.user_id', '=', user.id)]"
+access_request_read,om.planning.request.shift.read,om.planning.request,base.group_user,r,"['|', '|', '|', '|', '|', ('create_uid', '=', user.id), ('resource_id.user_id', '=', user.id), ('target_resource_id.user_id', '=', user.id), ('employee_id.parent_id.user_id', '=', user.id), ('employee_id.department_id.manager_id.user_id', '=', user.id), ('approval_request_ids.line_ids.approver_user_ids', 'in', user.id)]"
+access_request_own_create,om.planning.request.shift.own.create,om.planning.request,base.group_user,c,"['|', ('create_uid', '=', user.id), ('resource_id.user_id', '=', user.id)]"
+access_request_own_draft,om.planning.request.shift.own.draft,om.planning.request,base.group_user,ud,"[('resource_id.user_id', '=', user.id), ('state', '=', 'draft')]"
+access_rostering_wizard,hr.shift.rostering.wizard,hr.shift.rostering.wizard,om_hr_shift.group_shift_planner,crud,

@@ -15,6 +15,7 @@ Features
   start of the working schedule and the last check-out with its end. Time off
   and public holidays are left out, so a half day off or a holiday never counts
   as late; a night shift ends the next morning; flexible schedules are skipped.
+  The schedules of the shift rosters are read the same way.
 * Recorded as soon as the attendance is, and again every night for the last
   week, to follow the time off and the attendances changed since.
 * **Lateness policy**: grace minutes on arrival and on departure, whether early

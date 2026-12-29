@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.om.hr.payroll.document</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="om_hr_payroll.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <block name="om_payroll_payslips" position="inside">
+                <setting id="payslip_document_sync" company_dependent="1"
+                         help="The PDF of each confirmed payslip is kept in a folder of Documents reached by payroll">
+                    <field name="payslip_document_sync"/>
+                    <div class="mt-2" invisible="not payslip_document_sync">
+                        <field name="payslip_document_folder_id" required="payslip_document_sync"
+                               options="{'no_create': True}"/>
+                    </div>
+                </setting>
+            </block>
+        </field>
+    </record>
+
+</odoo>
