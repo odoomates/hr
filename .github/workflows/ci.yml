@@ -23,13 +23,22 @@ jobs:
     uses: odoomates/mergebot/.github/workflows/ci.yml@main
     secrets: inherit
     with:
-      # the modules of the Odoo Mates apps the HR modules depend on: Approvals, File Layouts and Print
-      # Templates
+      # the modules of the Odoo Mates apps the HR modules depend on: Approvals, Documents, File Layouts,
+      # Print Templates, Sign and Planning
       extra-addons-repo: odoomates/odooapps
       extra-addons: |
         om_approval
+        om_document
+        om_document_sign
         om_file_layout
         om_print_template
+        om_print_template_document
+        om_sign
+        om_sign_print_template
+        om_web_gantt
+        om_planning
+        om_planning_hr
+        om_planning_holidays
       tests: >-
         [{"name": "tests (with accounting)", "modules": "om_hrms,om_hr_payroll_account"},
          {"name": "tests (without accounting)", "modules": "om_hrms"}]

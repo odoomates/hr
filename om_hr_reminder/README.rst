@@ -25,7 +25,8 @@ Features
 * My HR > Celebrations lists the coming birthdays and work anniversaries of the
   month, for every employee.
 
-The expiring contracts and work permits are reminded by Odoo itself.
+The expiring contracts and work permits are reminded by Odoo itself, and the
+expiring documents by HR Documents.
 
 Configuration
 =============

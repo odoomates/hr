@@ -59,9 +59,34 @@ What it installs:
   a scheme of days of pay per year of service and reasons of leaving.
 * ``om_hr_exit_payroll`` HR Exit in Payroll: the final settlement payslip,
   with the unused time off paid out, the gratuity and the loans still due.
+* ``om_document`` Documents, from the Odoo Mates apps: folders with access
+  rights, tags, versions and share links, and documents with an expiry date
+  kept on any record, reminded before they expire and renewed.
+* ``om_hr_document`` HR Documents: the passports, visas, permits and IDs of
+  the employees, on a Documents tab where files are dropped on cards.
+* ``om_hr_payroll_document`` Payslips in Documents: the PDF of each confirmed
+  payslip kept in a Payslips folder of Documents that only payroll opens.
+* ``om_hr_document_print`` HR Documents: Prints: the PDF of each print about an
+  employee, e.g. a certificate or an asset handover form, kept in their folder.
 * ``om_print_template`` Print Templates, from the Odoo Mates apps: certificates
   and letters written in the editor and printed from the Print menu of any
   record, numbered, kept as printed, with an optional verification QR code.
+* ``om_print_template_document`` Print Templates: Documents, from the Odoo
+  Mates apps: files a print as an expiring document of the record, e.g. an NOC
+  valid for 30 days.
+* ``om_sign`` Sign, from the Odoo Mates apps: PDF files and templates signed
+  from an email link, in order, with a signature certificate; with
+  ``om_sign_print_template`` Sign: Print Templates, the prints signed too, and
+  with ``om_document_sign`` Documents - Sign, a document of Documents sent for
+  signature, the signed PDF saved back as its new version.
+* ``om_hr_sign`` HR Sign: documents signed by the employee and the manager, and
+  the company policies read and agreed or signed, version after version, the
+  signature fields placed on the pages of the policy if you like.
+* ``om_hr_sign_document`` HR Sign in Documents: the signed PDF of the documents
+  concerning an employee kept in their folder of Documents.
+* ``om_hr_recruitment_offer`` HR Job Offers: offers made from the applicant,
+  approved, signed by the company and the candidate, and turned into the
+  contract of the new employee (installs Recruitment).
 * ``om_hr_certificate`` HR Certificates: salary, employment and experience
   certificates and NOC, requested by the employees and approved.
 * ``om_hr_appraisal`` HR Appraisals: self assessment, manager review and
@@ -99,11 +124,23 @@ What it installs:
   occurrence in the month, warnings and excuses.
 * ``om_hr_lateness_payroll`` HR Lateness Payroll: the penalties of a month
   taken off the payslips as payroll adjustments.
+* ``om_hr_shift`` Shifts: shift templates, a roster on the planning Gantt chart,
+  rotations, open shifts, swaps and availability, with conflicts on time off,
+  rest and hours; published shifts are the working schedule of the employees.
+  With ``om_planning_holidays`` Planning - Time Off, from the Odoo Mates apps,
+  the time off still to approve is a conflict too, and a company policy says
+  what happens to the shifts of an approved time off; ``om_hr_shift_holidays``
+  Shifts and Time Off in the Planning keeps the working hours of a time off that
+  takes the employee off their shifts, so it still counts.
+* ``om_hr_shift_payroll`` Shift Allowances in Payroll: the allowance of each
+  published shift paid on the payslips, e.g. a night shift allowance.
 * ``om_hr_biometric`` Biometric Attendance Machine: the punches of the ZKTeco and
   eSSL devices pushed to Odoo (ADMS) become the check-ins and check-outs, with
   modes per device, device users, fingerprints and daily and absence reports.
 * ``om_hr_biometric_zk`` Biometric Attendance Machine - TCP/UDP: the same devices read by
   Odoo over the network, for devices without ADMS.
+* ``om_hr_biometric_shift`` Biometric Attendance Machine - Shifts: the punches read
+  against the published shifts; installs by itself with Shifts.
 * ``om_hr_reminder`` HR Reminders: birthdays, work anniversaries and probation
   ends through the Automation Rules, and the celebrations of the month in
   My HR > Celebrations.
@@ -111,12 +148,13 @@ What it installs:
   announcements, read in My HR and from the megaphone of the top bar, and
   acknowledged when asked.
 * ``om_spreadsheet_hr`` HR Dashboards, ``om_spreadsheet_hr_payroll`` Payroll
-  Dashboard and ``om_spreadsheet_hr_time`` Time Off and Attendance Dashboard:
-  the Workforce, Payroll, and Time Off and Attendance dashboards of the
+  Dashboard, ``om_spreadsheet_hr_time`` Time Off and Attendance Dashboard and
+  ``om_spreadsheet_hr_talent`` Talent and Compliance Dashboard: the Workforce,
+  Payroll, Time Off and Attendance, and Talent and Compliance dashboards of the
   Dashboards app, with the OM.HR spreadsheet formulas.
 
 Every employee with a user, the light users of Odoo 20 included, has the My HR
-app: their payslips, requests, loans, certificates, assets,
+app: their payslips, requests, loans, certificates, documents, assets,
 appraisals, goals and exit.
 
 With Accounting
@@ -152,10 +190,13 @@ Dependencies
 * Odoo 20.0 Community Edition.
 * No external Python library and no paid Odoo Enterprise module.
 * The Odoo Mates apps (https://github.com/odoomates/odooapps), branch 20.0, in
-  the addons path: Approvals (``om_approval``), File Layouts
-  (``om_file_layout``) and Print Templates (``om_print_template``).
+  the addons path: Approvals (``om_approval``), Documents
+  (``om_document``), File Layouts (``om_file_layout``), Print Templates
+  (``om_print_template``, ``om_print_template_document``), Sign
+  (``om_sign``, ``om_sign_print_template``, ``om_document_sign``) and Planning
+  (``om_web_gantt``, ``om_planning``, ``om_planning_hr``, ``om_planning_holidays``).
 * The Odoo Mates HR modules listed above, and through them the Community apps
-  Employees, Time Off, Attendances, Maintenance, Work Entries,
+  Employees, Time Off, Attendances, Maintenance, Work Entries, Portal,
   Dashboards and Automation Rules.
 
 Support
