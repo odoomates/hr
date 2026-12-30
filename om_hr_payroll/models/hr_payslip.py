@@ -208,9 +208,10 @@ class HrPayslip(models.Model):
 
     @api.model
     def _om_own_payslip(self, payslip_id):
-        """ :return: the confirmed payslip of that id when it belongs to the current user, else raise """
+        """ :return: the confirmed payslip of that id when it belongs to the current user, an internal one,
+            else raise """
         payslip = self.sudo().browse(int(payslip_id)).exists()
-        if not payslip or payslip.state != 'done' or payslip.credit_note \
+        if not self.env.user._is_internal() or not payslip or payslip.state != 'done' or payslip.credit_note \
                 or payslip.employee_id.user_id != self.env.user:
             raise AccessError(_('This payslip is not yours.'))
         return payslip
@@ -229,7 +230,7 @@ class HrPayslip(models.Model):
         """ :return: the PDF of the annual statement of the current user for the payroll year starting in `year`,
             and its file name, rendered as the super user like the payslip """
         employees = self.env['hr.employee'].sudo().search([('user_id', '=', self.env.uid)])
-        if not employees:
+        if not employees or not self.env.user._is_internal():
             raise AccessError(_('Only an employee has an annual statement.'))
         pdf, _type = self.env['ir.actions.report'].sudo()._render_qweb_pdf(
             'om_hr_payroll.action_report_annual_statement', res_ids=employees.ids, data={'year': year})
