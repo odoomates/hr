@@ -127,7 +127,9 @@ class HrPayslipPaymentRegister(models.TransientModel):
 
         to_create = []
         for (partner, account), lines in groups.items():
-            slips = self.payslip_ids.filtered(lambda slip: slip.move_id in lines.move_id)
+            slips = self.payslip_ids.filtered(
+                lambda slip: slip.employee_id.work_contact_id == partner and slip.move_id in lines.move_id
+            )
             amount = self.amount if self.can_edit_amount else -sum(lines.mapped('amount_residual'))
             to_create.append({
                 'payment_type': 'outbound',
