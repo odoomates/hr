@@ -96,7 +96,10 @@ class HrPayslip(models.Model):
         lines = move_lines.filtered(lambda line: line.account_id in accounts)
         if not lines:
             lines = move_lines.filtered(lambda line: line.account_id.account_type == 'liability_payable')
-        return lines.filtered(lambda line: line.balance > 0 if self.credit_note else line.balance < 0)
+        partner = self.employee_id.sudo().work_contact_id
+        return lines.filtered(
+            lambda line: line.partner_id == partner and (line.balance > 0 if self.credit_note else line.balance < 0)
+        )
 
     def _can_register_payment(self):
         self.ensure_one()

@@ -223,3 +223,173 @@ class TestPayslipPayment(AccountTestInvoicingCommon):
                                    company_id=self.env.company.id, company_ids=[Command.set(self.env.company.ids)])
         self._pay(payslip, user=accountant)
         self.assertIn(payslip.payment_state, ('paid', 'in_payment'))
+
+    def _consolidated_run(self, employees, name='Consolidated August'):
+        run = self.env['hr.payslip.run'].create({
+            'name': name, 'date_start': date(2026, 8, 1), 'date_end': date(2026, 8, 31),
+            'journal_id': self.journal.id, 'consolidated_move': True,
+        })
+        wizard = self.env['hr.payslip.employees'].create({
+            'employee_ids': [Command.set(employees.ids)]})
+        wizard.with_context(active_id=run.id).compute_sheet()
+        run.done_payslip_run()
+        self.assertEqual(len(run.slip_ids.move_id), 1)
+        return run
+
+    def test_pay_a_consolidated_batch(self):
+        """ Each payslip of a consolidated entry exposes and pays only its own employee's payable line. """
+        third_employee = self._create_employee('Third Paid Employee', 2000.0)
+        employees = self.employee | self.other_employee | third_employee
+        run = self._consolidated_run(employees)
+        expected = {self.employee: -3600.0, self.other_employee: -2700.0, third_employee: -1800.0}
+        for slip in run.slip_ids:
+            payable = slip._get_salary_payable_lines()
+            self.assertEqual(len(payable), 1)
+            self.assertEqual(payable.partner_id, slip.employee_id.work_contact_id)
+            self.assertEqual(payable.balance, expected[slip.employee_id])
+
+        action = run.action_register_payment()
+        register = self.env[action['res_model']].with_context(action['context']).create({
+            'journal_id': self.bank_journal.id})
+        self.assertEqual(register.employee_count, 3)
+        self.assertEqual(register.total_amount, 8100.0)
+        self.assertFalse(register.can_edit_amount)
+        register.action_create_payments()
+
+        payments = run.slip_ids.payment_ids
+        self.assertEqual(len(payments), 3)
+        self.assertEqual(sorted(payments.mapped('amount')), [1800.0, 2700.0, 3600.0])
+        for slip in run.slip_ids:
+            self.assertEqual(slip.payment_count, 1)
+            self.assertEqual(slip.payment_ids.payslip_ids, slip)
+            self.assertEqual(slip.payment_ids.partner_id, slip.employee_id.work_contact_id)
+            self.assertEqual(slip.payment_ids.memo, slip.number or slip.name)
+            self.assertIn(slip.payment_state, ('paid', 'in_payment'))
+        self.assertFalse(run.has_payslips_to_pay)
+        self.assertEqual(run.payment_count, 3)
+
+    def test_pay_single_and_partial_payslip_in_consolidated_batch(self):
+        """ Paying one employee in a consolidated batch must not affect another employee's payment state. """
+        run = self._consolidated_run(self.employee | self.other_employee)
+        slip_1 = run.slip_ids.filtered(lambda slip: slip.employee_id == self.employee)
+        slip_2 = run.slip_ids.filtered(lambda slip: slip.employee_id == self.other_employee)
+
+        self._pay(slip_1, amount=1000.0)
+        self.assertEqual(slip_1.payment_state, 'partial')
+        self.assertEqual(sum(slip_1._get_salary_payable_lines().mapped('amount_residual')), -2600.0)
+        self.assertEqual(slip_2.payment_state, 'not_paid')
+        self.assertEqual(sum(slip_2._get_salary_payable_lines().mapped('amount_residual')), -2700.0)
+        self.assertEqual(slip_2.payment_count, 0)
+        self.assertTrue(run.has_payslips_to_pay)
+
+        self._pay(slip_1)
+        self.assertIn(slip_1.payment_state, ('paid', 'in_payment'))
+        self.assertEqual(slip_1.payment_count, 2)
+        self.assertEqual(slip_2.payment_state, 'not_paid')
+        self.assertEqual(slip_2.payment_count, 0)
+
+        action = run.action_register_payment()
+        register = self.env[action['res_model']].with_context(action['context']).create({
+            'journal_id': self.bank_journal.id})
+        self.assertEqual(register.employee_count, 1)
+        self.assertEqual(register.total_amount, 2700.0)
+        self.assertTrue(register.can_edit_amount)
+        register.action_create_payments()
+        self.assertIn(slip_2.payment_state, ('paid', 'in_payment'))
+        self.assertFalse(run.has_payslips_to_pay)
+        self.assertEqual(run.payment_count, 3)
+
+    def test_payment_without_entry_in_consolidated_batch(self):
+        """ A payment without journal entry marks only its own employee's slip as in payment. """
+        self.bank_journal.outbound_payment_method_line_ids.payment_account_id = False
+        run = self._consolidated_run(self.employee | self.other_employee)
+        slip_1 = run.slip_ids.filtered(lambda slip: slip.employee_id == self.employee)
+        slip_2 = run.slip_ids.filtered(lambda slip: slip.employee_id == self.other_employee)
+        with patch.object(type(self.env['account.move']), '_get_invoice_in_payment_state',
+                          lambda self: 'in_payment'):
+            self._pay(slip_1)
+            run.slip_ids.invalidate_recordset(['payment_state', 'paid'])
+            self.assertEqual(slip_1.payment_state, 'in_payment')
+            self.assertTrue(slip_1.paid)
+            self.assertEqual(slip_1.payment_count, 1)
+            self.assertEqual(slip_2.payment_state, 'not_paid')
+            self.assertFalse(slip_2.paid)
+            self.assertEqual(slip_2.payment_count, 0)
+
+    def test_refund_single_payslip_in_consolidated_batch(self):
+        """ Refunding one employee in a consolidated batch reconciles only that employee's line. """
+        run = self._consolidated_run(self.employee | self.other_employee)
+        slip_1 = run.slip_ids.filtered(lambda slip: slip.employee_id == self.employee)
+        slip_2 = run.slip_ids.filtered(lambda slip: slip.employee_id == self.other_employee)
+
+        slip_1.refund_sheet()
+        self.assertEqual(slip_1.payment_state, 'reversed')
+        self.assertFalse(slip_1._can_register_payment())
+        self.assertEqual(slip_2.payment_state, 'not_paid')
+        self.assertTrue(slip_2._can_register_payment())
+
+        action = run.action_register_payment()
+        register = self.env[action['res_model']].with_context(action['context']).create({
+            'journal_id': self.bank_journal.id})
+        self.assertEqual(register.total_amount, 2700.0)
+        register.action_create_payments()
+        self.assertIn(slip_2.payment_state, ('paid', 'in_payment'))
+        self.assertEqual(slip_2.payment_ids.amount, 2700.0)
+
+    def test_consolidated_batch_zero_net_and_duplicate_employee(self):
+        """ Zero-net slips do not borrow another employee's line; duplicate slips merge cleanly. """
+        zero_employee = self._create_employee('Zero Wage Employee', 0.0)
+        run_zero = self._consolidated_run(self.employee | zero_employee, name='Consolidated Zero')
+        paid_slip = run_zero.slip_ids.filtered(lambda slip: slip.employee_id == self.employee)
+        zero_slip = run_zero.slip_ids.filtered(lambda slip: slip.employee_id == zero_employee)
+        self.assertFalse(zero_slip._get_salary_payable_lines())
+        self.assertEqual(zero_slip.payment_state, 'not_paid')
+        self._pay(paid_slip)
+        self.assertEqual(paid_slip.payment_ids.amount, 3600.0)
+        self.assertIn(paid_slip.payment_state, ('paid', 'in_payment'))
+        self.assertEqual(zero_slip.payment_state, 'not_paid')
+
+        run_dup = self.env['hr.payslip.run'].create({
+            'name': 'Consolidated Duplicate', 'date_start': date(2026, 8, 1), 'date_end': date(2026, 8, 31),
+            'journal_id': self.journal.id, 'consolidated_move': True,
+        })
+        slips_dup = self.env['hr.payslip'].create([{
+            'name': f'Salary Slip {start} to {end}',
+            'employee_id': self.employee.id, 'company_id': self.env.company.id,
+            'version_id': self.employee.version_id.id, 'struct_id': self.structure.id,
+            'journal_id': self.journal.id, 'payslip_run_id': run_dup.id,
+            'date_from': start, 'date_to': end,
+        } for start, end in ((date(2026, 8, 1), date(2026, 8, 15)), (date(2026, 8, 16), date(2026, 8, 31)))])
+        slips_dup.compute_sheet()
+        run_dup.done_payslip_run()
+        self.assertEqual(len(slips_dup.move_id), 1)
+        merged_payable = slips_dup.move_id.line_ids.filtered(lambda line: line.account_id == self.salary_payable)
+        self.assertEqual(len(merged_payable), 1)
+        self.assertEqual(merged_payable.balance, -7200.0)
+
+        action = run_dup.action_register_payment()
+        register = self.env[action['res_model']].with_context(action['context']).create({
+            'journal_id': self.bank_journal.id})
+        self.assertEqual(register.total_amount, 7200.0)
+        register.action_create_payments()
+        payment = slips_dup.payment_ids
+        self.assertEqual(len(payment), 1)
+        self.assertEqual(payment.amount, 7200.0)
+        self.assertEqual(payment.payslip_ids, slips_dup)
+        self.assertEqual(set(slips_dup.mapped('payment_state')), {slips_dup[0].payment_state})
+        self.assertIn(slips_dup[0].payment_state, ('paid', 'in_payment'))
+
+    def test_email_only_paid_employee_in_consolidated_batch(self):
+        """ Paying one employee in a consolidated batch queues email only for that employee. """
+        self.env.company.om_payroll_send_mode = 'paid'
+        self.employee.work_email = 'first.employee@example.com'
+        self.other_employee.work_email = 'second.employee@example.com'
+        run = self._consolidated_run(self.employee | self.other_employee)
+        slip_1 = run.slip_ids.filtered(lambda slip: slip.employee_id == self.employee)
+        slip_2 = run.slip_ids.filtered(lambda slip: slip.employee_id == self.other_employee)
+        self.env.cr.precommit.run()
+        self._pay(slip_1)
+        self.env.flush_all()
+        self.env.cr.precommit.run()
+        self.assertEqual(slip_1.email_state, 'to_send')
+        self.assertEqual(slip_2.email_state, 'not_sent')
